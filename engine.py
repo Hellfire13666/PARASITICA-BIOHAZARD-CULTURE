@@ -133,6 +133,80 @@ TOPICS = [
  ("study_cryoculture_5","CRYOCULTURE","Ice sheets","wiki","ice sheets"),
  ("study_cryoculture_6","CRYOCULTURE","Alpine tundra","wiki","alpine tundra"),
  ("study_cryoculture_7","CRYOCULTURE","Snow ecology","wiki","snow ecology"),
+ ("culture_bioculture_1","BIOCULTURE","Vampire squid","wiki","Vampire squid"),
+ ("culture_bioculture_2","BIOCULTURE","Immortal jellyfish","wiki","Immortal jellyfish"),
+ ("culture_bioculture_3","BIOCULTURE","Deep-sea gigantism","wiki","Deep-sea gigantism"),
+ ("culture_bioculture_4","BIOCULTURE","Swarm intelligence","wiki","Swarm intelligence"),
+ ("culture_mycelium_1","MYCELIUM","Fungal computing","wiki","Fungal computing"),
+ ("culture_mycelium_2","MYCELIUM","Ophiocordyceps ecology","wiki","Ophiocordyceps ecology"),
+ ("culture_mycelium_3","MYCELIUM","Fungal communication","wiki","Fungal communication"),
+ ("culture_genome_1","GENOME","Cryptobiosis","wiki","Cryptobiosis"),
+ ("culture_genome_2","GENOME","Evolutionary arms races","wiki","Evolutionary arms races"),
+ ("culture_genome_3","GENOME","Genetic anomalies","wiki","Genetic anomalies"),
+ ("culture_genome_4","GENOME","Biological information","wiki","Biological information"),
+ ("culture_biosphere_1","BIOSPHERE","Volcanic lightning","wiki","Volcanic lightning"),
+ ("culture_biosphere_2","BIOSPHERE","Ball lightning","wiki","Ball lightning"),
+ ("culture_biosphere_3","BIOSPHERE","Geomagnetic anomalies","wiki","Geomagnetic anomalies"),
+ ("culture_pulse_1","PULSE","Wow! signal","wiki","Wow! signal"),
+ ("culture_pulse_2","PULSE","Rogue planets","wiki","Rogue planets"),
+ ("culture_pulse_3","PULSE","Dark matter","wiki","Dark matter"),
+ ("culture_pulse_4","PULSE","Fast radio bursts","wiki","Fast radio bursts"),
+ ("culture_archive_1","ARCHIVE","Voynich manuscript","wiki","Voynich manuscript"),
+ ("culture_archive_2","ARCHIVE","Phaistos Disc","wiki","Phaistos Disc"),
+ ("culture_archive_3","ARCHIVE","Rohonc Codex","wiki","Rohonc Codex"),
+ ("culture_archive_4","ARCHIVE","Kryptos sculpture","wiki","Kryptos sculpture"),
+ ("culture_archive_5","ARCHIVE","Beale ciphers","wiki","Beale ciphers"),
+ ("culture_archive_6","ARCHIVE","Mathematical puzzles","wiki","Mathematical puzzles"),
+ ("culture_bioworld_1","BIOWORLD","Animal mimicry","wiki","Animal mimicry"),
+ ("culture_bioworld_2","BIOWORLD","Animal camouflage","wiki","Animal camouflage"),
+ ("culture_bioworld_3","BIOWORLD","Collective animal behavior","wiki","Collective animal behavior"),
+ ("culture_biohealth_1","BIOHEALTH","Phantom limb","wiki","Phantom limb"),
+ ("culture_biohealth_2","BIOHEALTH","Synesthesia","wiki","Synesthesia"),
+ ("culture_biohealth_3","BIOHEALTH","Rare sensory phenomena","wiki","Rare sensory phenomena"),
+ ("culture_biocompute_1","BIOCOMPUTE","Cryptography history","wiki","Cryptography history"),
+ ("culture_biocompute_2","BIOCOMPUTE","Bitcoin history","wiki","Bitcoin history"),
+ ("culture_biocompute_3","BIOCOMPUTE","Ethereum history","wiki","Ethereum history"),
+ ("culture_biocompute_4","BIOCOMPUTE","Blockchain concepts","wiki","Blockchain concepts"),
+ ("culture_biocompute_5","BIOCOMPUTE","Consensus mechanisms","wiki","Consensus mechanisms"),
+ ("culture_biocompute_6","BIOCOMPUTE","Quantum computing","wiki","Quantum computing"),
+ ("culture_biocompute_7","BIOCOMPUTE","DNA computing","wiki","DNA computing"),
+ ("culture_biocompute_8","BIOCOMPUTE","Information theory","wiki","Information theory"),
+ ("culture_biocompute_9","BIOCOMPUTE","Chaos theory","wiki","Chaos theory"),
+ ("culture_biocompute_10","BIOCOMPUTE","Fractals","wiki","Fractals"),
+ ("culture_biocompute_11","BIOCOMPUTE","Prime numbers","wiki","Prime numbers"),
+ ("culture_biocompute_12","BIOCOMPUTE","Game theory","wiki","Game theory"),
+ ("culture_biocompute_13","BIOCOMPUTE","Logic puzzles","wiki","Logic puzzles"),
+ ("culture_biocompute_14","BIOCOMPUTE","Cellular automata","wiki","Cellular automata"),
+ ("culture_biocompute_15","BIOCOMPUTE","Neural networks","wiki","Neural networks"),
+ ("culture_biocompute_16","BIOCOMPUTE","Genetic algorithms","wiki","Genetic algorithms"),
+ ("culture_biocompute_17","BIOCOMPUTE","Artificial intelligence history","wiki","Artificial intelligence history"),
+ ("culture_biocompute_18","BIOCOMPUTE","Cypherpunk history","wiki","Cypherpunk history"),
+ ("culture_xenoculture_1","XENOCULTURE","SETI","wiki","SETI"),
+ ("culture_xenoculture_2","XENOCULTURE","Technosignatures","wiki","Technosignatures"),
+ ("culture_xenoculture_3","XENOCULTURE","Extraterrestrial biosignatures","wiki","Extraterrestrial biosignatures"),
+ ("culture_neuroculture_1","NEUROCULTURE","False memories","wiki","False memories"),
+ ("culture_neuroculture_2","NEUROCULTURE","Pareidolia","wiki","Pareidolia"),
+ ("culture_neuroculture_3","NEUROCULTURE","Lucid dreaming","wiki","Lucid dreaming"),
+ ("culture_neuroculture_4","NEUROCULTURE","Urban legend psychology","wiki","Urban legend psychology"),
+ ("culture_neuroculture_5","NEUROCULTURE","Cognitive biases","wiki","Cognitive biases"),
+ ("culture_neuroculture_6","NEUROCULTURE","Split-brain research","wiki","Split-brain research"),
+ ("culture_cryoculture_1","CRYOCULTURE","Blood Falls","wiki","Blood Falls"),
+ ("culture_cryoculture_2","CRYOCULTURE","Ice worms","wiki","Ice worms"),
+ ("culture_cryoculture_3","CRYOCULTURE","Ancient permafrost ecology","wiki","Ancient permafrost ecology"),
+ ("culture_red_1","RED OCTOBER","Cicada 3301","reading",""),
+ ("culture_red_2","RED OCTOBER","Momo Challenge hoax","reading",""),
+ ("culture_red_3","RED OCTOBER","Polybius urban legend","reading",""),
+ ("culture_red_4","RED OCTOBER","Webdriver Torso","reading",""),
+ ("culture_red_5","RED OCTOBER","Alternate reality games","reading",""),
+ ("culture_red_6","RED OCTOBER","Petscop","reading",""),
+ ("culture_red_7","RED OCTOBER","Numbers stations","reading",""),
+ ("culture_red_8","RED OCTOBER","UVB-76","reading",""),
+ ("culture_red_9","RED OCTOBER","Demoscene","reading",""),
+ ("culture_red_10","RED OCTOBER","Hacker culture history","reading",""),
+ ("culture_red_11","RED OCTOBER","Satoshi Nakamoto","reading",""),
+ ("culture_red_12","RED OCTOBER","Enigma history","reading",""),
+ ("culture_red_13","RED OCTOBER","Slender Man","reading",""),
+ ("culture_red_14","RED OCTOBER","Backrooms","reading",""),
 ]
 RECIPES = [
  ["01","Glow in the dark","biolume","Choose BIOCULTURE, request 50, filter for jellyfish. Open two source pages and save one favorite."],
@@ -215,6 +289,20 @@ RECIPES = [
  ['78', 'Frozen world magazine', 'cryoadapt', "CRYOCULTURE: open 'Cold-adapted ecosystems' from the topic presets or type its title. Request 50 results and follow original article links. Collect three articles about cold environments and export a science magazine."],
 ]
 SPECIALIST_READINGS = {'warhistory': [('United Nations', 'bwc', 'Disarmament and biological weapons', 'Overview of international disarmament and the convention against biological weapons.', 'https://www.un.org/en/node/162761', ''), ('ICRC', 'bwc-law', '1972 Biological Weapons Convention: legal overview', 'Humanitarian-law context and the history of international prohibition.', 'https://www.icrc.org/en/document/1972-convention-prohibition-bacteriological-weapons-and-their-destruction-factsheet', '2018')], 'wardisarm': [('ICRC', 'bwc-law', '1972 Biological Weapons Convention: legal overview', 'Humanitarian-law context and the history of international prohibition.', 'https://www.icrc.org/en/document/1972-convention-prohibition-bacteriological-weapons-and-their-destruction-factsheet', '2018'), ('United Nations', 'bwc', 'Disarmament and biological weapons', 'Overview of international disarmament and the convention against biological weapons.', 'https://www.un.org/en/node/162761', '')], 'warethics': [('UNESCO', 'bioethics', 'Universal Declaration on Bioethics and Human Rights', 'Read about human dignity, consent, responsibility and reducing harm in science.', 'https://www.unesco.org/en/legal-affairs/universal-declaration-bioethics-and-human-rights', '2005'), ('ICRC', 'bwc-law', '1972 Biological Weapons Convention: legal overview', 'Humanitarian-law context and the history of international prohibition.', 'https://www.icrc.org/en/document/1972-convention-prohibition-bacteriological-weapons-and-their-destruction-factsheet', '2018')], 'redhistory': [('Reuters / DefenceWeb', 'red-october', 'Red October: contemporary public reporting', 'A January 2013 news report on the public response to a historical cyber-espionage campaign. Read it as history, not as a technical guide.', 'https://uat.defenceweb.co.za/international-news/putin-orders-russian-computers-to-be-protected-after-spy-attacks/', '2013-01-23'), ('ACM', 'ethics', 'ACM Code of Ethics and Professional Conduct', 'Professional responsibilities, privacy, honesty and the obligation to avoid harm.', 'https://acm.org/binaries/content/assets/about/acm-code-of-ethics-and-professional-conduct.pdf', '')], 'redimpact': [('Reuters / DefenceWeb', 'red-october', 'Red October: contemporary public reporting', 'A January 2013 news report on the public response to a historical cyber-espionage campaign. Read it as history, not as a technical guide.', 'https://uat.defenceweb.co.za/international-news/putin-orders-russian-computers-to-be-protected-after-spy-attacks/', '2013-01-23'), ('United Nations', 'rights', 'Universal Declaration of Human Rights: privacy', 'Read Article 12 and consider why private correspondence and personal information deserve protection.', 'https://digitallibrary.un.org/record/815442/files/human-rights-booklet.pdf#page=30', '')], 'redethics': [('ACM', 'ethics', 'ACM Code of Ethics and Professional Conduct', 'Professional responsibilities, privacy, honesty and the obligation to avoid harm.', 'https://acm.org/binaries/content/assets/about/acm-code-of-ethics-and-professional-conduct.pdf', ''), ('United Nations', 'rights', 'Universal Declaration of Human Rights: privacy', 'Read Article 12 and consider why private correspondence and personal information deserve protection.', 'https://digitallibrary.un.org/record/815442/files/human-rights-booklet.pdf#page=30', '')]}
+SPECIALIST_READINGS["culture_red_1"] = [("Wikipedia", "culture-red-1", "Cicada 3301", "Documented internet puzzle phenomenon; distinguish evidence from speculation.", "https://en.wikipedia.org/wiki/Cicada_3301", "")]
+SPECIALIST_READINGS["culture_red_2"] = [("Wikipedia", "culture-red-2", "Momo Challenge hoax", "Media literacy and the spread of an internet hoax.", "https://en.wikipedia.org/wiki/Momo_Challenge_hoax", "")]
+SPECIALIST_READINGS["culture_red_3"] = [("Wikipedia", "culture-red-3", "Polybius urban legend", "An urban legend, not an established historical event.", "https://en.wikipedia.org/wiki/Polybius_(urban_legend)", "")]
+SPECIALIST_READINGS["culture_red_4"] = [("Wikipedia", "culture-red-4", "Webdriver Torso", "Internet mystery and its documented explanation.", "https://en.wikipedia.org/wiki/Webdriver_Torso", "")]
+SPECIALIST_READINGS["culture_red_5"] = [("Wikipedia", "culture-red-5", "Alternate reality games", "Interactive fictional storytelling and puzzle culture.", "https://en.wikipedia.org/wiki/Alternate_reality_game", "")]
+SPECIALIST_READINGS["culture_red_6"] = [("Wikipedia", "culture-red-6", "Petscop", "Fictional web series and puzzle storytelling.", "https://en.wikipedia.org/wiki/Petscop", "")]
+SPECIALIST_READINGS["culture_red_7"] = [("Wikipedia", "culture-red-7", "Numbers stations", "Historical broadcasting and public cultural context.", "https://en.wikipedia.org/wiki/Numbers_station", "")]
+SPECIALIST_READINGS["culture_red_8"] = [("Wikipedia", "culture-red-8", "UVB-76", "Public history of a mysterious radio station.", "https://en.wikipedia.org/wiki/UVB-76", "")]
+SPECIALIST_READINGS["culture_red_9"] = [("Wikipedia", "culture-red-9", "Demoscene", "Digital art and computing subculture.", "https://en.wikipedia.org/wiki/Demoscene", "")]
+SPECIALIST_READINGS["culture_red_10"] = [("Wikipedia", "culture-red-10", "Hacker culture history", "Historical computing culture and ethics.", "https://en.wikipedia.org/wiki/Hacker_culture", "")]
+SPECIALIST_READINGS["culture_red_11"] = [("Wikipedia", "culture-red-11", "Satoshi Nakamoto", "Public history and unresolved identity claims.", "https://en.wikipedia.org/wiki/Satoshi_Nakamoto", "")]
+SPECIALIST_READINGS["culture_red_12"] = [("Wikipedia", "culture-red-12", "Enigma history", "Historical cryptography and museum context.", "https://en.wikipedia.org/wiki/Enigma_machine", "")]
+SPECIALIST_READINGS["culture_red_13"] = [("Wikipedia", "culture-red-13", "Slender Man", "Fictional internet folklore.", "https://en.wikipedia.org/wiki/Slender_Man", "")]
+SPECIALIST_READINGS["culture_red_14"] = [("Wikipedia", "culture-red-14", "Backrooms", "Fictional collaborative internet folklore.", "https://en.wikipedia.org/wiki/The_Backrooms", "")]
 def clean(v):
     return html.unescape(re.sub(r"<[^>]*>","",str(v or ""))).strip()[:600]
 def row(source,key,title,detail,url,date=""):
@@ -398,7 +486,7 @@ STUDY_PAGING={}
 def combined_readings(*groups):
     return list({r[4]:r for group in groups for r in group}.values())
 
-RED_STUDY = combined_readings(SPECIALIST_READINGS["redhistory"],SPECIALIST_READINGS["redimpact"],SPECIALIST_READINGS["redethics"],OPEN_RED_EXTRA)
+RED_STUDY = combined_readings(SPECIALIST_READINGS["redhistory"],SPECIALIST_READINGS["redimpact"],SPECIALIST_READINGS["redethics"],OPEN_RED_EXTRA, *[SPECIALIST_READINGS["culture_red_"+str(i)] for i in range(1,15)])
 BIO_STUDY = combined_readings(SPECIALIST_READINGS["warhistory"],SPECIALIST_READINGS["wardisarm"],SPECIALIST_READINGS["warethics"],OPEN_BIO_EXTRA)
 SPECIALIST_READINGS["redhistory"]=RED_STUDY
 SPECIALIST_READINGS["warethics"]=BIO_STUDY
