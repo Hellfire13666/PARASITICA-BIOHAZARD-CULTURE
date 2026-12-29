@@ -634,13 +634,18 @@ def finish_study(records,curated=False):
     if input(culture_tint("View all these results in HTML? [Y/n]: ",118)).strip().lower() in ("","y","yes"):
         try:open_live_discovery_html(records,curated)
         except OSError as err:print("HTML view unavailable:",err)
-    raw=input(culture_tint("Save article numbers, comma separated (Enter skips): ",154)).strip()
-    if raw:
+    while True:
+        raw=input(culture_tint("Save all or numbers (1,2,3) / Enter skips: ",154)).strip()
+        if not raw:return
+        if raw.casefold()=="all":
+            save(records)
+            print(f"Saved {len(records)} records.")
+            return
         try:
             nums={int(x.strip()) for x in raw.split(",")}
             if not all(1<=n<=len(records) for n in nums):raise ValueError()
-        except ValueError:print("Invalid article selection. Nothing saved.");return
-        save([r for i,r in enumerate(records,1) if i in nums]);print(f"Saved {len(nums)} records.")
+        except ValueError:print("Invalid selection. Try again.");continue
+        save([r for i,r in enumerate(records,1) if i in nums]);print(f"Saved {len(nums)} records.");return
 
 def terminal(chamber=None):
     try:
