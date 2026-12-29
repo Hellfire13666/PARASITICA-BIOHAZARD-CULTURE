@@ -526,6 +526,8 @@ def open_history(chamber):
     print("Examples: history, computing, privacy, ethics, Web, media literacy" if red else "Examples: history, bioethics, health, treaties, human rights")
     print("This is a linked historical library. No live technical or biological procedure search.")
     print("Choose Y for HTML, save article numbers, or 0 to return.")
+    topics=[t for t in TOPICS if t[1]==chamber]
+    for i,t in enumerate(topics,1):print(culture_tint(f"{i:02d}.",201),culture_tint(t[2],154))
     while True:
         query=input(culture_tint("Study keyword (? topics, 0 return): ",201)).strip().casefold()
         if query in ("0",""):return
@@ -537,6 +539,8 @@ def open_history(chamber):
             if query.isdigit() and 1<=int(query)<=len(topics):
                 selected=SPECIALIST_READINGS[topics[int(query)-1][0]]
             else:print("Choose a displayed number.");continue
+        elif query.isdigit() and 1<=int(query)<=len(topics):
+            selected=SPECIALIST_READINGS[topics[int(query)-1][0]]
         elif query in ("all","red october","biowar","bio warfare","biological warfare","history","overview","hacks","computing history"):
             selected=index
         else:
@@ -556,9 +560,10 @@ def terminal(chamber=None):
         print("Examples: "+SCIENCE_EXAMPLES.get(chamber,"computer history, bioinformatics, algorithms, artificial life"))
         print("Choose a batch size. Request more results when offered, then view HTML or save selected numbers.")
         print("0 returns to the dashboard.")
+        for i,t in enumerate(topics,1):print(culture_tint(f"{i:02d}.",201),culture_tint(t[2],154))
         entry=input(culture_tint("Search (? topics, 0 return): ",201)).strip()
-        if entry=="?":
-            for i,t in enumerate(topics,1):print(f"{i}. {t[2]}")
+        while entry=="?":
+            for i,t in enumerate(topics,1):print(culture_tint(f"{i:02d}.",201),culture_tint(t[2],154))
             entry=input("Topic number or keyword: ").strip()
         if entry in ("0",""):return
         word=""
