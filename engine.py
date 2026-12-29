@@ -1,0 +1,625 @@
+#!/usr/bin/env python3
+"""PARASITICA: public natural-science discovery and personal collections."""
+import argparse, base64, datetime as dt, html, json, os, re, sqlite3, sys, threading, time, urllib.parse, urllib.request, xml.etree.ElementTree as ET, random, hashlib
+from pathlib import Path
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+ROOT = Path(__file__).resolve().parent
+DATA = Path(os.environ.get("PARASITICA_DATA", str(Path.home()/".local/share/parasitica-biohazard-culture")))
+TOPICS = [
+ ("biolume","BIOCULTURE","Bioluminescence","wiki","bioluminescent marine animals"),
+ ("deepsea","BIOCULTURE","Deep-sea life","wiki","deep sea animals"),
+ ("fungi","MYCELIUM","Unusual mushrooms","wiki","mushroom fungi bioluminescence"),
+ ("fossils","ARCHIVE","Ancient fossils","wiki","prehistoric marine fossils"),
+ ("astronomy","ARCHIVE","Astronomy encyclopedia","wiki","astronomy nebula galaxies stars"),
+ ("minerals","ARCHIVE","Minerals and crystals","wiki","minerals crystal geology"),
+ ("extreme","BIOCULTURE","Life in extreme habitats","wiki","extreme habitats animals plants ecology"),
+ ("space","PULSE","Planetary science","crossref","planetary geology exoplanet astronomy"),
+ ("nasa","PULSE","NASA news releases","rss",""),
+ ("birds","MYCELIUM","Bird species taxonomy","gbif","212"),
+ ("pollination","GENOME","Plant and pollinator ecology","crossref","plant pollination ecology pollinator biodiversity"),
+ ("evolution","GENOME","Animal diversity and evolution","crossref","animal biodiversity evolution ecology"),
+ ("coral","GENOME","Coral reef ecology","crossref","coral reef biodiversity marine ecology"),
+ ("ocean","GENOME","Ocean science","crossref","ocean currents marine ecology coral reefs"),
+ ("volcano","BIOSPHERE","Volcanic landscapes","wiki","volcanic landforms geology"),
+ ("quakes","BIOSPHERE","Recent earthquakes","usgs",""),
+ ('worldlife', 'BIOWORLD', 'Global biodiversity', 'wiki', 'biodiversity biomes'),
+ ('worldbiomes', 'BIOWORLD', 'Biomes and habitats', 'wiki', 'biome ecosystem'),
+ ('worldmigration', 'BIOWORLD', 'Animal migration', 'wiki', 'animal migration'),
+ ('worldislands', 'BIOWORLD', 'Island ecology', 'wiki', 'island ecology biogeography'),
+ ('worldplants', 'BIOWORLD', 'Plants and forests', 'wiki', 'forest ecology plants'),
+ ('worldconservation', 'BIOWORLD', 'Conservation science', 'wiki', 'conservation biology'),
+ ('healthanatomy', 'BIOHEALTH', 'Human anatomy', 'wiki', 'human anatomy organ systems'),
+ ('healthphysiology', 'BIOHEALTH', 'Human physiology', 'wiki', 'human physiology'),
+ ('healthnutrition', 'BIOHEALTH', 'Nutrition science', 'wiki', 'nutrition science nutrients'),
+ ('healthsleep', 'BIOHEALTH', 'Sleep science', 'wiki', 'sleep circadian rhythm'),
+ ('healthpublic', 'BIOHEALTH', 'Public health history', 'wiki', 'public health history'),
+ ('healthliteracy', 'BIOHEALTH', 'Health literacy', 'wiki', 'health literacy medical research'),
+ ('computehistory', 'BIOCOMPUTE', 'Computer history', 'wiki', 'history of computing'),
+ ('computebio', 'BIOCOMPUTE', 'Bioinformatics', 'wiki', 'bioinformatics computational biology'),
+ ('computedata', 'BIOCOMPUTE', 'Data and algorithms', 'wiki', 'computer science algorithms data'),
+ ('computeart', 'BIOCOMPUTE', 'Artificial life', 'wiki', 'artificial life cellular automata'),
+ ('computevirus', 'BIOCOMPUTE', 'Computer virus history', 'wiki', 'history of computer viruses'),
+ ('computeaccess', 'BIOCOMPUTE', 'Accessible computing', 'wiki', 'computer accessibility digital preservation'),
+ ('warhistory', 'BIOWAR HISTORY', 'Biological warfare history and treaties', 'reading', ''),
+ ('wardisarm', 'BIOWAR HISTORY', 'Disarmament and humanitarian law', 'reading', ''),
+ ('warethics', 'BIOWAR HISTORY', 'Bioethics and human rights', 'reading', ''),
+ ('redhistory', 'RED OCTOBER', 'Red October history and public disclosure', 'reading', ''),
+ ('redimpact', 'RED OCTOBER', 'Public reporting and attribution uncertainty', 'reading', ''),
+ ('redethics', 'RED OCTOBER', 'Digital privacy and computing ethics', 'reading', ''),
+ ('xenolife', 'XENOCULTURE', 'Astrobiology and origins of life', 'wiki', 'astrobiology origins of life'),
+ ('xenoworld', 'XENOCULTURE', 'Habitable worlds and exoplanets', 'wiki', 'planetary habitability exoplanets'),
+ ('xenoice', 'XENOCULTURE', 'Ocean worlds and icy moons', 'wiki', 'ocean worlds icy moons'),
+ ('neurons', 'NEUROCULTURE', 'Neurons and nervous systems', 'wiki', 'neuron nervous system'),
+ ('neurosenses', 'NEUROCULTURE', 'Perception and the senses', 'wiki', 'sensory systems perception neuroscience'),
+ ('neurolearn', 'NEUROCULTURE', 'Learning and memory', 'wiki', 'learning memory neuroscience'),
+ ('cryopolar', 'CRYOCULTURE', 'Polar life and ecology', 'wiki', 'polar ecology'),
+ ('cryoglacier', 'CRYOCULTURE', 'Glaciers and permafrost', 'wiki', 'glacier permafrost'),
+ ('cryoadapt', 'CRYOCULTURE', 'Cold-adapted ecosystems', 'wiki', 'cold adaptation ecosystem'),
+]
+RECIPES = [
+ ["01","Glow in the dark","biolume","Choose BIOCULTURE, request 50, filter for jellyfish. Open two source pages and save one favorite."],
+ ["02","Abyssal expedition","deepsea","Request 75. Compare descriptions of three different deep-sea animals. Save only your favorite."],
+ ["03","Fungal wonderland","fungi","Request 50. Explore taxonomy and shapes in encyclopedia entries. This is a reading exercise; do not identify edible mushrooms from it."],
+ ["04","Fossil cabinet","fossils","Request 100. Read source pages and collect three fossils with different geological periods."],
+ ["05","Extreme habitats","extreme","Request 50. Compare how animals and plants inhabit deserts, polar regions and mountains."],
+ ["06","Beyond Earth","space","Request 75. Compare publication years in planetary science metadata; follow DOI links for the papers."],
+ ["07","Ocean pulse","ocean","Request 100. Sort by newest metadata and save three interesting titles."],
+ ["08","Volcanic wonders","volcano","Request 50. Compare landform types using encyclopedia articles and make a reading list."],
+ ["09","Earth in motion","quakes","Request 100. Compare reported magnitudes and dates from the USGS feed. This is educational, not an emergency alert."],
+ ["10","Digital culture","simulation","Open MUTATION; seed random cells, step the mathematical grid and compare population counts. It is an abstract cellular automaton."],
+ ["11","Discovery catalog","vault","Select a few search results and save them. Open TREASURE and export Catalog to create a portable HTML reading list."],
+ ["12","Science magazine","vault","Choose treasures from different chambers. Export Magazine, then open the HTML file offline to enjoy your own issue."],
+ ['13', 'World of life', 'worldlife', "BIOWORLD: search 'biodiversity', request 50, read the original sources. Compare three ecosystems and save one article about each."],
+ ['14', 'Planet of biomes', 'worldbiomes', "BIOWORLD: search 'biome', request 50, read the original sources. Compare tundra, desert and tropical forest descriptions."],
+ ['15', 'Flying highways', 'worldmigration', "BIOWORLD: search 'animal migration', request 50, read the original sources. Read about bird and butterfly migration. Compare distances described by the articles."],
+ ['16', 'Islands of life', 'worldislands', "BIOWORLD: search 'island ecology', request 50, read the original sources. Explore why isolated islands have distinctive species."],
+ ['17', 'Forest atlas', 'worldplants', "BIOWORLD: search 'forest ecology', request 50, read the original sources. Compare rainforest and temperate forest layers."],
+ ['18', 'Conservation notebook', 'worldconservation', "BIOWORLD: search 'conservation biology', request 50, read the original sources. Collect two articles about preserving habitats and compare their themes."],
+ ['19', 'Coral kingdoms', 'worldlife', "BIOWORLD: search 'coral reef', request 50, read the original sources. Read about organisms in reef communities. Save three related articles."],
+ ['20', 'Polar worlds', 'worldbiomes', "BIOWORLD: search 'tundra', request 50, read the original sources. Compare polar environments and their inhabitants."],
+ ['21', 'River journeys', 'worldbiomes', "BIOWORLD: search 'river ecosystem', request 50, read the original sources. Explore freshwater ecosystems and their relationships."],
+ ['22', 'Plant planet', 'worldplants', "BIOWORLD: search 'plant diversity', request 50, read the original sources. Compare flowering plants, ferns and conifers."],
+ ['23', 'Wildlife glossary', 'worldlife', "BIOWORLD: search 'biodiversity', request 50, read the original sources. Write definitions of species, habitat, ecosystem and biome."],
+ ['24', 'Living Earth magazine', 'worldconservation', "BIOWORLD: search 'conservation biology', request 50, read the original sources. Save three world-science discoveries and export a BIOPRESS magazine."],
+ ['25', 'Body atlas', 'healthanatomy', "BIOHEALTH: search 'human anatomy', request 50, read the original sources. Identify major organ systems from general educational articles."],
+ ['26', 'Heart and circulation', 'healthphysiology', "BIOHEALTH: search 'circulatory system', request 50, read the original sources. Compare descriptions of heart, arteries and veins."],
+ ['27', 'Brain and senses', 'healthanatomy', "BIOHEALTH: search 'nervous system', request 50, read the original sources. Read about sensory organs and nerves at a general educational level."],
+ ['28', 'Breathing science', 'healthphysiology', "BIOHEALTH: search 'respiratory system', request 50, read the original sources. Summarize how lungs and circulation relate."],
+ ['29', 'Nutrition vocabulary', 'healthnutrition', "BIOHEALTH: search 'nutrients', request 50, read the original sources. Compare definitions of carbohydrates, proteins, fats and micronutrients; no dietary plan."],
+ ['30', 'Sleep vocabulary', 'healthsleep', "BIOHEALTH: search 'circadian rhythm', request 50, read the original sources. Compare sleep and circadian rhythm definitions, without drawing personal medical conclusions."],
+ ['31', 'Public health timeline', 'healthpublic', "BIOHEALTH: search 'public health history', request 50, read the original sources. Collect historical public-health milestones from educational sources."],
+ ['32', 'Bones and movement', 'healthanatomy', "BIOHEALTH: search 'skeletal system', request 50, read the original sources. Compare general descriptions of bones, joints and muscles."],
+ ['33', 'Medical source literacy', 'healthliteracy', "BIOHEALTH: search 'health literacy', request 50, read the original sources. Compare author, publication date and stated purpose across three sources."],
+ ['34', 'Research reading', 'healthliteracy', "BIOHEALTH: search 'medical research', request 50, read the original sources. Learn the difference between an overview, a study and a review article."],
+ ['35', 'Health glossary', 'healthphysiology', "BIOHEALTH: search 'human physiology', request 50, read the original sources. Define four anatomy or physiology terms in your own words."],
+ ['36', 'Health science magazine', 'healthpublic', "BIOHEALTH: search 'public health history', request 50, read the original sources. Collect general educational articles and export a reading magazine, not medical advice."],
+ ['37', 'Computer history timeline', 'computehistory', "BIOCOMPUTE: search 'computer history', request 50, read the original sources. Compare descriptions of early computers, personal computers and modern computing."],
+ ['38', 'Programming languages', 'computedata', "BIOCOMPUTE: search 'data and algorithms', request 50, read the original sources. Read about algorithms and data representation. Make a vocabulary list."],
+ ['39', 'Bioinformatics introduction', 'computebio', "BIOCOMPUTE: search 'bioinformatics', request 50, read the original sources. Compare definitions of bioinformatics and computational biology."],
+ ['40', 'Digital data', 'computedata', "BIOCOMPUTE: search 'data and algorithms', request 50, read the original sources. Read about how computers represent information conceptually."],
+ ['41', 'Mathematical life', 'computeart', "BIOCOMPUTE: search 'artificial life', request 50, read the original sources. Read about cellular automata as mathematical models."],
+ ['42', 'Artificial life notebook', 'computeart', "BIOCOMPUTE: search 'artificial life', request 50, read the original sources. Compare abstract artificial-life concepts with natural ecosystems."],
+ ['43', 'Computer virus history', 'computevirus', "BIOCOMPUTE: search 'computer virus history', request 50, read the original sources. Read historical summaries and note their dates and social impact; no code or technical procedures."],
+ ['44', 'Digital history glossary', 'computevirus', "BIOCOMPUTE: search 'computer virus history', request 50, read the original sources. Compare historical definitions of computer viruses and related terminology at a conceptual level."],
+ ['45', 'Accessible technology', 'computeaccess', "BIOCOMPUTE: search 'accessible computing', request 50, read the original sources. Read about accessibility and inclusive design."],
+ ['46', 'Digital preservation', 'computeaccess', "BIOCOMPUTE: search 'accessible computing', request 50, read the original sources. Compare the educational concepts of digital archives and accessibility."],
+ ['47', 'Computers meet nature', 'computebio', "BIOCOMPUTE: search 'bioinformatics', request 50, read the original sources. Read about computational approaches to studying biodiversity at a conceptual level."],
+ ['48', 'Computer science magazine', 'computehistory', "BIOCOMPUTE: search 'computer history', request 50, read the original sources. Save three computing-history or science articles and export a reading magazine."],
+ ['49', 'Treaty timeline', 'warhistory', "BIOWAR HISTORY: open 'Biological warfare history and treaties' from the topic presets or type its title. Open the curated reading collection. Identify the dates in the historical sources and build a short chronology of international prohibition."],
+ ['50', 'History and human impact', 'warhistory', "BIOWAR HISTORY: open 'Biological warfare history and treaties' from the topic presets or type its title. Open the curated reading collection. Compare why the two organizations discuss the dangers to civilians and societies."],
+ ['51', 'Disarmament vocabulary', 'wardisarm', "BIOWAR HISTORY: open 'Disarmament and humanitarian law' from the topic presets or type its title. Open the curated reading collection. Define disarmament, treaty and humanitarian law in your own words."],
+ ['52', 'Compare institutions', 'wardisarm', "BIOWAR HISTORY: open 'Disarmament and humanitarian law' from the topic presets or type its title. Open the curated reading collection. Compare how a UN overview and an ICRC legal factsheet frame the same convention."],
+ ['53', 'Science and dignity', 'warethics', "BIOWAR HISTORY: open 'Bioethics and human rights' from the topic presets or type its title. Open the curated reading collection. Choose three general principles of bioethics and explain their public value."],
+ ['54', 'Humanitarian reading issue', 'warethics', "BIOWAR HISTORY: open 'Bioethics and human rights' from the topic presets or type its title. Open the curated reading collection. Save two sources and export a magazine on responsibility in science."],
+ ['55', 'Red October timeline', 'redhistory', "RED OCTOBER: open 'Red October history and public disclosure' from the topic presets or type its title. Open the curated reading collection. Read the contemporary report and note its publication date and broad historical context."],
+ ['56', 'History versus speculation', 'redhistory', "RED OCTOBER: open 'Red October history and public disclosure' from the topic presets or type its title. Open the curated reading collection. Separate confirmed statements, attributed claims and unresolved questions."],
+ ['57', 'Claims and uncertainty', 'redimpact', "RED OCTOBER: open 'Public reporting and attribution uncertainty' from the topic presets or type its title. Open the curated reading collection. Identify which claims the historical report attributes to others. Do not assume certainty about attribution."],
+ ['58', 'Privacy and society', 'redimpact', "RED OCTOBER: open 'Public reporting and attribution uncertainty' from the topic presets or type its title. Open the curated reading collection. Compare the public history with Article 12 and discuss the societal effects of lost privacy."],
+ ['59', 'Ethics of computing', 'redethics', "RED OCTOBER: open 'Digital privacy and computing ethics' from the topic presets or type its title. Open the curated reading collection. Summarize the professional duties of honesty, privacy and avoiding harm."],
+ ['60', 'Digital history magazine', 'redethics', "RED OCTOBER: open 'Digital privacy and computing ethics' from the topic presets or type its title. Open the curated reading collection. Save educational sources and export a magazine on ethical computing and digital history."],
+ ['61', 'Origins of life', 'xenolife', "XENOCULTURE: open 'Astrobiology and origins of life' from the topic presets or type its title. Request 50 results and follow original article links. Compare conceptual accounts of the origin and evolution of life. Distinguish hypotheses from evidence."],
+ ['62', 'Astrobiology glossary', 'xenolife', "XENOCULTURE: open 'Astrobiology and origins of life' from the topic presets or type its title. Request 50 results and follow original article links. Define astrobiology, biosphere and habitability in your own words."],
+ ['63', 'Worlds beyond', 'xenoworld', "XENOCULTURE: open 'Habitable worlds and exoplanets' from the topic presets or type its title. Request 50 results and follow original article links. Read about three exoplanet systems and compare their documented environments."],
+ ['64', 'Habitability and evidence', 'xenoworld', "XENOCULTURE: open 'Habitable worlds and exoplanets' from the topic presets or type its title. Request 50 results and follow original article links. Compare the distinction between a potentially habitable world and evidence of life."],
+ ['65', 'Hidden oceans', 'xenoice', "XENOCULTURE: open 'Ocean worlds and icy moons' from the topic presets or type its title. Request 50 results and follow original article links. Compare educational articles about Europa and Enceladus."],
+ ['66', 'Ocean-world magazine', 'xenoice', "XENOCULTURE: open 'Ocean worlds and icy moons' from the topic presets or type its title. Request 50 results and follow original article links. Collect three articles and compare the questions scientists hope to answer."],
+ ['67', 'Neuron atlas', 'neurons', "NEUROCULTURE: open 'Neurons and nervous systems' from the topic presets or type its title. Request 50 results and follow original article links. Compare general diagrams and descriptions of neurons and nervous systems."],
+ ['68', 'Signals and networks', 'neurons', "NEUROCULTURE: open 'Neurons and nervous systems' from the topic presets or type its title. Request 50 results and follow original article links. Summarize neurons and networks as conceptual vocabulary without medical conclusions."],
+ ['69', 'World through the senses', 'neurosenses', "NEUROCULTURE: open 'Perception and the senses' from the topic presets or type its title. Request 50 results and follow original article links. Compare introductory accounts of vision, hearing and touch."],
+ ['70', 'Perception and attention', 'neurosenses', "NEUROCULTURE: open 'Perception and the senses' from the topic presets or type its title. Request 50 results and follow original article links. Compare two general articles on how perception relates to attention."],
+ ['71', 'Learning and memory', 'neurolearn', "NEUROCULTURE: open 'Learning and memory' from the topic presets or type its title. Request 50 results and follow original article links. Read introductory articles on learning and memory and distinguish their definitions."],
+ ['72', 'Neuroscience reading issue', 'neurolearn', "NEUROCULTURE: open 'Learning and memory' from the topic presets or type its title. Request 50 results and follow original article links. Collect introductory neuroscience sources and export a glossary magazine."],
+ ['73', 'Polar ecosystems', 'cryopolar', "CRYOCULTURE: open 'Polar life and ecology' from the topic presets or type its title. Request 50 results and follow original article links. Compare Arctic and Antarctic ecosystems and identify differences between their habitats."],
+ ['74', 'Polar food webs', 'cryopolar', "CRYOCULTURE: open 'Polar life and ecology' from the topic presets or type its title. Request 50 results and follow original article links. Read about how different organisms fit into their ecosystems."],
+ ['75', 'Glacier atlas', 'cryoglacier', "CRYOCULTURE: open 'Glaciers and permafrost' from the topic presets or type its title. Request 50 results and follow original article links. Compare descriptions of glaciers, ice sheets and permafrost."],
+ ['76', 'Cryosphere vocabulary', 'cryoglacier', "CRYOCULTURE: open 'Glaciers and permafrost' from the topic presets or type its title. Request 50 results and follow original article links. Define the cryosphere and summarize its relationship to Earth's climate."],
+ ['77', 'Cold habitats', 'cryoadapt', "CRYOCULTURE: open 'Cold-adapted ecosystems' from the topic presets or type its title. Request 50 results and follow original article links. Compare general descriptions of animals and plants in cold environments."],
+ ['78', 'Frozen world magazine', 'cryoadapt', "CRYOCULTURE: open 'Cold-adapted ecosystems' from the topic presets or type its title. Request 50 results and follow original article links. Collect three articles about cold environments and export a science magazine."],
+]
+SPECIALIST_READINGS = {'warhistory': [('United Nations', 'bwc', 'Disarmament and biological weapons', 'Overview of international disarmament and the convention against biological weapons.', 'https://www.un.org/en/node/162761', ''), ('ICRC', 'bwc-law', '1972 Biological Weapons Convention: legal overview', 'Humanitarian-law context and the history of international prohibition.', 'https://www.icrc.org/en/document/1972-convention-prohibition-bacteriological-weapons-and-their-destruction-factsheet', '2018')], 'wardisarm': [('ICRC', 'bwc-law', '1972 Biological Weapons Convention: legal overview', 'Humanitarian-law context and the history of international prohibition.', 'https://www.icrc.org/en/document/1972-convention-prohibition-bacteriological-weapons-and-their-destruction-factsheet', '2018'), ('United Nations', 'bwc', 'Disarmament and biological weapons', 'Overview of international disarmament and the convention against biological weapons.', 'https://www.un.org/en/node/162761', '')], 'warethics': [('UNESCO', 'bioethics', 'Universal Declaration on Bioethics and Human Rights', 'Read about human dignity, consent, responsibility and reducing harm in science.', 'https://www.unesco.org/en/legal-affairs/universal-declaration-bioethics-and-human-rights', '2005'), ('ICRC', 'bwc-law', '1972 Biological Weapons Convention: legal overview', 'Humanitarian-law context and the history of international prohibition.', 'https://www.icrc.org/en/document/1972-convention-prohibition-bacteriological-weapons-and-their-destruction-factsheet', '2018')], 'redhistory': [('Reuters / DefenceWeb', 'red-october', 'Red October: contemporary public reporting', 'A January 2013 news report on the public response to a historical cyber-espionage campaign. Read it as history, not as a technical guide.', 'https://uat.defenceweb.co.za/international-news/putin-orders-russian-computers-to-be-protected-after-spy-attacks/', '2013-01-23'), ('ACM', 'ethics', 'ACM Code of Ethics and Professional Conduct', 'Professional responsibilities, privacy, honesty and the obligation to avoid harm.', 'https://acm.org/binaries/content/assets/about/acm-code-of-ethics-and-professional-conduct.pdf', '')], 'redimpact': [('Reuters / DefenceWeb', 'red-october', 'Red October: contemporary public reporting', 'A January 2013 news report on the public response to a historical cyber-espionage campaign. Read it as history, not as a technical guide.', 'https://uat.defenceweb.co.za/international-news/putin-orders-russian-computers-to-be-protected-after-spy-attacks/', '2013-01-23'), ('United Nations', 'rights', 'Universal Declaration of Human Rights: privacy', 'Read Article 12 and consider why private correspondence and personal information deserve protection.', 'https://digitallibrary.un.org/record/815442/files/human-rights-booklet.pdf#page=30', '')], 'redethics': [('ACM', 'ethics', 'ACM Code of Ethics and Professional Conduct', 'Professional responsibilities, privacy, honesty and the obligation to avoid harm.', 'https://acm.org/binaries/content/assets/about/acm-code-of-ethics-and-professional-conduct.pdf', ''), ('United Nations', 'rights', 'Universal Declaration of Human Rights: privacy', 'Read Article 12 and consider why private correspondence and personal information deserve protection.', 'https://digitallibrary.un.org/record/815442/files/human-rights-booklet.pdf#page=30', '')]}
+def clean(v):
+    return html.unescape(re.sub(r"<[^>]*>","",str(v or ""))).strip()[:600]
+def row(source,key,title,detail,url,date=""):
+    return dict(id=f"{source}:{key}",source=source,title=clean(title),detail=clean(detail),url=url,date=clean(date))
+def get_json(url,params=None):
+    if params: url += "?"+urllib.parse.urlencode(params)
+    req=urllib.request.Request(url,headers={"User-Agent":"Parasitica-Biohazard-Culture/1.0 (personal science discovery)","Accept":"application/json"})
+    with urllib.request.urlopen(req,timeout=20) as response:
+        return json.load(response)
+def get_feed(url):
+    req=urllib.request.Request(url,headers={"User-Agent":"Parasitica-Biohazard-Culture/1.1 (personal science discovery)","Accept":"application/rss+xml, application/xml"})
+    with urllib.request.urlopen(req,timeout=20) as response: return ET.fromstring(response.read(4*1024*1024))
+def search(topic,limit=50,demo=False,fetch=get_json,feed_fetch=get_feed,keyword=""):
+    if limit not in (50,75,100): raise ValueError("Choose 50, 75 or 100.")
+    spec=next((t for t in TOPICS if t[0]==topic),None)
+    if not spec: raise ValueError("Choose a discovery topic.")
+    _,chamber,label,kind,query=spec
+    if kind == "reading":
+        return [row(source,key,title,detail,url,date) for source,key,title,detail,url,date in SPECIALIST_READINGS[topic]]
+
+    keyword = keyword.strip()
+    if keyword and (len(keyword) > 80 or not all(c.isalnum() or c in " -'" for c in keyword)):
+        raise ValueError("Enter a plain science keyword.")
+    if keyword and kind == "wiki":
+        query = keyword
+    elif keyword and kind == "crossref":
+        query = keyword + " " + ("planetary science astronomy" if chamber == "PULSE" else "ecology biodiversity evolution")
+
+    if demo:
+        examples={"biolume":["Moonlight over a fictional reef","Imaginary glowing jellyfish"],"deepsea":["Fictional abyssal fish","Illustrative ocean habitat"],"fungi":["Illustrative glowing mushroom","Imaginary forest fungi"],"fossils":["Example fossil cabinet","Illustrative ancient shell"],"extreme":["Example alpine habitat","Illustrative desert habitat"],"space":["Example planetary geology record","Illustrative exoplanet study"],"ocean":["Example coral ecology record","Illustrative ocean current study"],"volcano":["Illustrative volcanic island","Example lava landscape"],"quakes":["Fictional seismic event A","Fictional seismic event B"]}
+        return [row("DEMO",f"{topic}-{i}",s,"Fictional sample for practicing the interface. No live source.", "") for i,s in enumerate(examples.get(topic,[f"Fictional {label} example A",f"Fictional {label} example B"]))]
+    out=[]
+    if kind=="wiki":
+        params={"action":"query","list":"search","srsearch":query,"srnamespace":0,"srlimit":min(50,limit),"format":"json","formatversion":2}
+        for _ in range(2):
+            data=fetch("https://en.wikipedia.org/w/api.php",params)
+            for x in data.get("query",{}).get("search",[]):
+                out.append(row("Wikipedia",x["pageid"],x["title"],x.get("snippet"),"https://en.wikipedia.org/?curid="+str(x["pageid"])))
+            if len(out)>=limit or not data.get("continue"): break
+            params.update(data["continue"]);params["srlimit"]=min(50,limit-len(out))
+    elif kind=="crossref":
+        data=fetch("https://api.crossref.org/works",{"query.bibliographic":query,"rows":limit,"filter":"type:journal-article","select":"DOI,title,container-title,published,type"})
+        for x in data.get("message",{}).get("items",[]):
+            doi=x.get("DOI","");title=(x.get("title") or ["Untitled"])[0]
+            if not doi: continue
+            parts=x.get("published",{}).get("date-parts",[[]])[0]
+            date="-".join(str(a).zfill(2) for a in parts)
+            out.append(row("Crossref",doi,title,(x.get("container-title") or [x.get("type","Publication metadata")])[0],"https://doi.org/"+urllib.parse.quote(doi,safe="/"),date))
+    elif kind=="gbif":
+        data=fetch("https://api.gbif.org/v1/species/search",{"rank":"SPECIES","highertaxon_key":query,"limit":limit,"status":"ACCEPTED", **({"q":keyword} if keyword else {})})
+        for x in data.get("results",[]):
+            key=x.get("key");title=x.get("scientificName") or x.get("canonicalName")
+            if not key or not title: continue
+            detail=" • ".join(str(x[k]) for k in ("kingdom","class","order","family") if x.get(k))
+            out.append(row("GBIF",key,title,detail,"https://www.gbif.org/species/"+str(key)))
+    elif kind=="rss":
+        root=feed_fetch("https://www.nasa.gov/news-release/feed/")
+        for x in root.findall("./channel/item")[:limit]:
+            link=x.findtext("link","");title=x.findtext("title","")
+            if urllib.parse.urlparse(link).scheme!="https" or not title: continue
+            key=hashlib.sha256(link.encode()).hexdigest()[:24]
+            out.append(row("NASA",key,title,"NASA news release — open source for full story.",link,x.findtext("pubDate","")))
+    else:
+        data=fetch("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_week.geojson")
+        for x in sorted(data.get("features",[]),key=lambda a:a.get("properties",{}).get("time") or 0,reverse=True)[:limit]:
+            p=x["properties"];date=dt.datetime.fromtimestamp((p.get("time") or 0)/1000,dt.timezone.utc).isoformat()[:16]
+            out.append(row("USGS",x["id"],p.get("title"),f"Magnitude {p.get('mag','unknown')} • {p.get('place','')}", "https://earthquake.usgs.gov/earthquakes/eventpage/"+urllib.parse.quote(x["id"],safe=""),date))
+    return list({r["id"]:r for r in out}.values())[:limit]
+def db():
+    DATA.mkdir(parents=True,exist_ok=True,mode=0o700)
+    c=sqlite3.connect(DATA/"treasures.sqlite3",timeout=10)
+    c.execute("CREATE TABLE IF NOT EXISTS treasures(id TEXT PRIMARY KEY, record TEXT NOT NULL)")
+    return c
+def vault():
+    with db() as c: return [json.loads(t[0]) for t in c.execute("SELECT record FROM treasures ORDER BY rowid DESC")]
+def save(items):
+    with db() as c: c.executemany("INSERT OR REPLACE INTO treasures VALUES(?,?)",[(r["id"],json.dumps(r,ensure_ascii=False)) for r in items])
+def remove(ids):
+    with db() as c: c.executemany("DELETE FROM treasures WHERE id=?",[(i,) for i in ids])
+def export(kind,records):
+    esc=html.escape
+    cards=[]
+    for r in records:
+        url=r["url"]; link=f'<a href="{esc(url,quote=True)}">Open source ↗</a>' if urllib.parse.urlparse(url).scheme=="https" else "Fictional sample"
+        cards.append(f'<article><small>{esc(r["source"])} · {esc(r["date"])}</small><h2>{esc(r["title"])}</h2><p>{esc(r["detail"])}</p>{link}</article>')
+    label="SCIENCE MAGAZINE" if kind=="magazine" else "SPECIMEN CATALOG"
+    cover=""
+    extra="article{padding:14px}main{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}"
+    if kind=="magazine":
+        cover='<img class="cover" alt="Fictional neon spore artwork" src="data:image/png;base64,'+base64.b64encode((ROOT/"assets/culture.png").read_bytes()).decode()+'">'
+        extra=".cover{width:100%;display:block;margin:0 0 20px;border:1px solid #744c86}article:first-child{grid-column:1/-1;background:linear-gradient(110deg,#182d17,#38133b);padding:32px}article:first-child h2{font-size:2em}header{border-bottom:none}"
+
+    return f'''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PARASITICA | {label}</title><style>body{{background:#080b0c;color:#e2f3e7;font:16px/1.65 system-ui;margin:0 auto;max-width:1100px;padding:35px}}header{{padding:32px;background:linear-gradient(120deg,#132d17,#37143b);border:1px solid #91ff42}}h1{{color:#aaff4c;letter-spacing:.08em}}main{{display:grid;grid-template-columns:repeat(auto-fit,minmax(275px,1fr));gap:16px}}article{{border:1px solid #485746;padding:22px;background:#101811;break-inside:avoid}}small{{color:#ed78e4}}a{{color:#83ff9a}}article h2{{color:#b2ff48}}article p{{color:#c4edcc}}h2{{font-size:1.3em}}@media print{{body,article,header{{background:white;color:black}}h1,a,small{{color:black}}}}{extra}</style><header><small>GLITCHBYTE PHANTOM LABS</small><h1>PARASITICA // {label}</h1><p>{len(records)} selected discoveries · {dt.date.today()} · Source links retained</p></header>{cover}<main>{"".join(cards)}</main><footer>Every specimen tells a story. Fictional samples are marked DEMO.</footer></html>'''
+RECENT={}; LOCK=threading.Lock()
+class Handler(BaseHTTPRequestHandler):
+    def send(self,code,data,mime="application/json"):
+        if isinstance(data,dict) or isinstance(data,list): data=json.dumps(data,ensure_ascii=False).encode()
+        elif isinstance(data,str): data=data.encode()
+        self.send_response(code);self.send_header("Content-Type",mime);self.send_header("Content-Length",str(len(data)));self.end_headers();self.wfile.write(data)
+    def do_GET(self):
+        path=urllib.parse.urlparse(self.path).path
+        if path=="/api/config": return self.send(200,{"topics":TOPICS,"recipes":RECIPES})
+        if path=="/api/vault": return self.send(200,vault())
+        assets={"/":("cockpit.html","text/html; charset=utf-8"),"/assets/culture.png":("assets/culture.png","image/png")}
+        if path in assets:
+            f,mime=assets[path];return self.send(200,(ROOT/f).read_bytes(),mime)
+        self.send(404,{"error":"Not found"})
+    def do_POST(self):
+        try:
+            size=int(self.headers.get("Content-Length","0"))
+            if not 0<size<=65536: raise ValueError("Invalid request size.")
+            b=json.loads(self.rfile.read(size));path=self.path
+            if path=="/api/search":
+                requested=int(b["limit"])
+                if requested not in (50,75,100):raise ValueError("Choose a supported batch size.")
+                with LOCK:
+                    if b.get("more"):
+                        if b.get("session")!=STUDY_PAGING.get("session") or b["topic"]!=STUDY_PAGING.get("topic") or not STUDY_PAGING.get("more"):
+                            raise ValueError("Search session ended; start a new search.")
+                        rs,more=next(STUDY_PAGING["iterator"],([],False))
+                    else:
+                        spec=next((t for t in TOPICS if t[0]==b["topic"]),None)
+                        if spec is None:raise ValueError("Choose a topic.")
+                        STUDY_PAGING.clear()
+                        STUDY_PAGING.update(session=str(time.time_ns()),topic=b["topic"],more=False)
+                        if spec[1] in SCIENCE_EXAMPLES:
+                            iterator=source_pages(spec,str(b.get("keyword","")),requested)
+                            STUDY_PAGING["iterator"]=iterator
+                            rs,more=next(iterator,([],False))
+                        else:
+                            rs,more=search(b["topic"],requested,False),False
+                        RECENT.clear()
+                    STUDY_PAGING["more"]=more
+                    RECENT.update({r["id"]:r for r in rs})
+                    session=STUDY_PAGING["session"]
+                return self.send(200,{"records":rs,"requested":requested,"demo":False,"more":more,"session":session})
+            if path=="/api/save":
+                with LOCK: items=[RECENT[i] for i in b["ids"] if i in RECENT]
+                save(items);return self.send(200,{"saved":len(items)})
+            if path=="/api/remove": remove(b["ids"]);return self.send(200,{"ok":True})
+            if path=="/api/export":
+                kind=b["kind"]
+                if kind not in ("catalog","magazine"): raise ValueError("Unknown export.")
+                selected=set(b.get("ids",[]));return self.send(200,{"html":export(kind,[r for r in vault() if r["id"] in selected])})
+            return self.send(404,{"error":"Not found"})
+        except Exception as e: return self.send(400,{"error":f"{type(e).__name__}: {str(e)[:240]}"})
+    def log_message(self,*a): pass
+def pick_records(records, prompt):
+    if not records:
+        print("No records available.");return []
+    for i,r in enumerate(records,1):print(culture_tint(f"{i:3}.", 201), culture_tint(r["title"], 154), culture_tint("| " + r["source"], 220))
+    raw=input(prompt).strip()
+    if not raw:return []
+    try: nums={int(v.strip()) for v in raw.split(",")}
+    except ValueError: print("Invalid number.");return []
+    if not all(1<=i<=len(records) for i in nums):print("Number outside list.");return []
+    return [r for i,r in enumerate(records,1) if i in nums]
+
+def culture_tint(value, color):
+    if sys.stdout.isatty() and not os.environ.get("NO_COLOR"):
+        return f"\033[38;5;{color}m{value}\033[0m"
+    return str(value)
+
+def open_live_discovery_html(records, curated=False):
+    import tempfile
+    import subprocess
+    folder = Path(tempfile.mkdtemp(prefix="parasitica-live-"))
+    file = folder / "PARASITICA-LIVE-RESULTS.html"
+    document = export("magazine", records).replace("SCIENCE MAGAZINE", "SPECIALIST READING COLLECTION" if curated else "LIVE DISCOVERY RESULTS").replace("selected discoveries", "curated readings" if curated else "live discoveries")
+    file.write_text(document, encoding="utf-8")
+    print(culture_tint(str(file), 201))
+    try:
+        subprocess.Popen(["firefox", file.as_uri()])
+    except OSError:
+        print("Open the printed HTML file manually.")
+
+OPEN_RED_EXTRA = [('Mail & Guardian', 'red-mg', 'Red October international reporting', 'Historical journalism on public disclosure and institutional impact.', 'https://mg.co.za/news/tech/2013-01-21-kaspersky-releases-red-october-report/', '2013-01-21'), ('OHCHR', 'red-ohchr', 'Human rights and digital privacy', 'General human-rights background on the importance of private information.', 'https://www.ohchr.org/Documents/Publications/HRT_2_0_EN.pdf#page=63', ''), ('Computer History Museum', 'red-chm', 'Internet history timeline', 'Background reading on the development of networked computing.', 'https://www.computerhistory.org/internethistory/', ''), ('Computer History Museum', 'chm-timeline', 'Computing culture and inventions', 'A museum collection of people, ideas and technological milestones.', 'https://computerhistory.org/timelines/', ''), ('Computer History Museum', 'chm-web', 'Networking and Web history', 'Historical context for connected computers and the evolution of communication.', 'https://www.computerhistory.org/timeline/networking-the-web/', ''), ('CERN', 'cern-web', 'Birth of the World Wide Web', 'An institutional history of the Web and scientific information sharing.', 'https://home.cern/science/computing/the-birth-of-the-web/', ''), ('UNESCO', 'unesco-literacy', 'Media and information literacy', 'An introduction to critically evaluating information, bias and digital citizenship.', 'https://www.unesco.org/en/query-list/m/media-and-information-literacy', ''), ('CBS News', 'red-cbs', 'Red October public disclosure', 'Contemporary reporting on a historical cyber-espionage campaign and its societal impact.', 'https://www.cbsnews.com/news/kaspersky-labs-finds-red-october-cyber-espionage-malware/', '2013-01-14'), ('European Parliament', 'red-eu', 'Red October in parliamentary records', 'A historical record of institutional discussion and response.', 'https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=oj%3AJOC_2013_372_E_0001_01', '2013'), ('Foreign Policy', 'red-fp', 'Red October and attribution uncertainty', 'Historical reporting and commentary. Distinguish claims from established evidence.', 'https://foreignpolicy.com/2013/01/17/hunting-red-october-who-done-it/', '2013')]
+OPEN_BIO_EXTRA = [('WHO', 'who-history', 'History of international public health', 'An institutional timeline of global public-health cooperation.', 'https://www.who.int/about/history/', ''), ('WHO', 'who-constitution', 'Foundations of international health cooperation', 'Historical institutional mandate and human-rights principles.', 'https://www.who.int/about/governance/constitution/', ''), ('WHO', 'who-rights', 'Health and human rights', 'Public policy and health equity reading, not individual medical advice.', 'https://www.who.int/news-room/fact-sheets/detail/human-rights-and-health', ''), ('UNESCO', 'science-ethics', 'Ethics of science and technology', 'An overview of international reflection on scientific responsibilities and bioethics.', 'https://www.unesco.org/en/ethics-science-technology?hub=387', ''), ('UNESCO', 'unesco-bio', 'Bioethics and human rights', 'Core educational principles including dignity, consent and responsibility in science.', 'https://www.unesco.org/en/legal-affairs/universal-declaration-bioethics-and-human-rights', '2005')]
+
+STUDY_PAGING={}
+def combined_readings(*groups):
+    return list({r[4]:r for group in groups for r in group}.values())
+
+RED_STUDY = combined_readings(SPECIALIST_READINGS["redhistory"],SPECIALIST_READINGS["redimpact"],SPECIALIST_READINGS["redethics"],OPEN_RED_EXTRA)
+BIO_STUDY = combined_readings(SPECIALIST_READINGS["warhistory"],SPECIALIST_READINGS["wardisarm"],SPECIALIST_READINGS["warethics"],OPEN_BIO_EXTRA)
+SPECIALIST_READINGS["redhistory"]=RED_STUDY
+SPECIALIST_READINGS["warethics"]=BIO_STUDY
+
+SCIENCE_EXAMPLES = {
+    "BIOCULTURE":"starfish, jellyfish, bioluminescence",
+    "MYCELIUM":"mushrooms, bird taxonomy, fungi",
+    "GENOME":"coral ecology, pollinator diversity, animal evolution",
+    "BIOSPHERE":"volcanoes, geology, earthquakes",
+    "PULSE":"exoplanets, planetary science, NASA news",
+    "ARCHIVE":"fossils, minerals, stars",
+    "BIOWORLD":"rainforests, migration, biodiversity",
+    "BIOHEALTH":"anatomy, sleep science, physiology",
+    "XENOCULTURE":"icy moons, astrobiology, exoplanets",
+    "NEUROCULTURE":"neurons, perception, memory",
+    "CRYOCULTURE":"polar ecology, glaciers, permafrost",
+}
+def source_pages(spec, keyword="", size=50, fetch=None, feed_fetch=None):
+    """Manual, bounded requests, no app-imposed total count for science providers."""
+    if size not in (50,75,100):raise ValueError("Choose 50, 75 or 100 per batch.")
+    fetch=fetch or get_json
+    feed_fetch=feed_fetch or get_feed
+    _,chamber,label,kind,query=spec
+    keyword=keyword.strip()
+    if keyword and (len(keyword)>80 or not all(c.isalnum() or c in " -'" for c in keyword)):
+        raise ValueError("Use a short, plain science keyword.")
+    if keyword and kind=="wiki":query=keyword
+    elif keyword and kind=="crossref":query=keyword+" "+("planetary science astronomy" if chamber=="PULSE" else "ecology biodiversity evolution")
+    seen=set()
+    def unique(items):
+        out=[]
+        for r in items:
+            if r["id"] not in seen:
+                seen.add(r["id"]);out.append(r)
+        return out
+    if kind=="wiki":
+        params={"action":"query","list":"search","srsearch":query,"srnamespace":0,"format":"json","formatversion":2}
+        continuation={}
+        while True:
+            batch=[];more=True
+            while len(batch)<size and more:
+                request={**params,**continuation,"srlimit":min(50,size-len(batch))}
+                data=fetch("https://en.wikipedia.org/w/api.php",request)
+                rows=data.get("query",{}).get("search",[])
+                batch+=unique([row("Wikipedia",x["pageid"],x["title"],x.get("snippet"),"https://en.wikipedia.org/?curid="+str(x["pageid"])) for x in rows])
+                nxt=data.get("continue")
+                more=bool(nxt and nxt!=continuation and rows)
+                continuation=nxt or {}
+            if batch:yield batch,more
+            if not more or not batch:return
+    elif kind=="crossref":
+        cursor="*"
+        while True:
+            data=fetch("https://api.crossref.org/works",{"query.bibliographic":query,"rows":size,"cursor":cursor,"filter":"type:journal-article","select":"DOI,title,container-title,published,type"})
+            message=data.get("message",{});items=message.get("items",[]);batch=[]
+            for x in items:
+                doi=x.get("DOI","")
+                if not doi:continue
+                date="-".join(str(a).zfill(2) for a in x.get("published",{}).get("date-parts",[[]])[0])
+                batch.append(row("Crossref",doi,(x.get("title") or ["Untitled"])[0],(x.get("container-title") or ["Publication metadata"])[0],"https://doi.org/"+urllib.parse.quote(doi,safe="/"),date))
+            batch=unique(batch)
+            nxt=message.get("next-cursor")
+            more=bool(nxt and len(items)==size and batch)
+            if batch:yield batch,more
+            if not more:return
+            cursor=nxt
+    elif kind=="gbif":
+        offset=0
+        while True:
+            data=fetch("https://api.gbif.org/v1/species/search",{"rank":"SPECIES","highertaxon_key":query,"limit":size,"offset":offset,"status":"ACCEPTED",**({"q":keyword} if keyword else {})})
+            items=data.get("results",[]);batch=[]
+            for x in items:
+                key=x.get("key");title=x.get("scientificName") or x.get("canonicalName")
+                if not key or not title:continue
+                detail=" • ".join(str(x[k]) for k in ("kingdom","class","order","family") if x.get(k))
+                batch.append(row("GBIF",key,title,detail,"https://www.gbif.org/species/"+str(key)))
+            batch=unique(batch);more=bool(items and batch and not data.get("endOfRecords",len(items)<size))
+            if batch:yield batch,more
+            if not more:return
+            offset+=len(items)
+    elif kind=="rss" or kind=="usgs":
+        out=[]
+        if kind=="rss":
+            document=feed_fetch("https://www.nasa.gov/news-release/feed/")
+            for x in document.findall("./channel/item"):
+                link=x.findtext("link","");title=x.findtext("title","")
+                if urllib.parse.urlparse(link).scheme!="https" or not title:continue
+                out.append(row("NASA",hashlib.sha256(link.encode()).hexdigest()[:24],title,"NASA news release — open original source.",link,x.findtext("pubDate","")))
+        else:
+            data=fetch("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_week.geojson")
+            for x in sorted(data.get("features",[]),key=lambda a:a.get("properties",{}).get("time") or 0,reverse=True):
+                p=x["properties"];date=dt.datetime.fromtimestamp((p.get("time") or 0)/1000,dt.timezone.utc).isoformat()[:16]
+                out.append(row("USGS",x["id"],p.get("title"),f"Magnitude {p.get('mag','unknown')} • {p.get('place','')}", "https://earthquake.usgs.gov/earthquakes/eventpage/"+urllib.parse.quote(x["id"],safe=""),date))
+        out=unique(out)
+        for i in range(0,len(out),size):yield out[i:i+size],i+size<len(out)
+    else:
+        # All reading collections and computing subjects remain educational.
+        yield search(spec[0],size,False,keyword=keyword),False
+
+def show_study_rows(records, offset=0):
+    for i,r in enumerate(records,offset+1):
+        print(culture_tint(f"{i:3}.",201),culture_tint(r["title"],154),culture_tint("| "+r["source"],220))
+        print("    ",culture_tint(r["detail"],121))
+        print("    ",culture_tint(r["url"],82))
+
+def finish_study(records,curated=False):
+    if not records:return
+    if input(culture_tint("View all these results in HTML? [Y/n]: ",118)).strip().lower() in ("","y","yes"):
+        try:open_live_discovery_html(records,curated)
+        except OSError as err:print("HTML view unavailable:",err)
+    raw=input(culture_tint("Save article numbers, comma separated (Enter skips): ",154)).strip()
+    if raw:
+        try:
+            nums={int(x.strip()) for x in raw.split(",")}
+            if not all(1<=n<=len(records) for n in nums):raise ValueError()
+        except ValueError:print("Invalid article selection. Nothing saved.");return
+        save([r for i,r in enumerate(records,1) if i in nums]);print(f"Saved {len(nums)} records.")
+
+def open_history(chamber):
+    red=chamber=="RED OCTOBER"
+    index=RED_STUDY if red else BIO_STUDY
+    print(culture_tint(f"\n{chamber} // BROAD HISTORICAL STUDIES",154))
+    print("HOW TO USE: type all, a subject word, or ? for reading collections.")
+    print("Examples: history, computing, privacy, ethics, Web, media literacy" if red else "Examples: history, bioethics, health, treaties, human rights")
+    print("This is a linked historical library. No live technical or biological procedure search.")
+    print("Choose Y for HTML, save article numbers, or 0 to return.")
+    while True:
+        query=input(culture_tint("Study keyword (? topics, 0 return): ",201)).strip().casefold()
+        if query in ("0",""):return
+        if query=="?":
+            topics=[t for t in TOPICS if t[1]==chamber]
+            for i,t in enumerate(topics,1):print(f"{i}. {t[2]}")
+            query=input("Topic number or 0: ").strip()
+            if query in ("0",""):return
+            if query.isdigit() and 1<=int(query)<=len(topics):
+                selected=SPECIALIST_READINGS[topics[int(query)-1][0]]
+            else:print("Choose a displayed number.");continue
+        elif query in ("all","red october","biowar","bio warfare","biological warfare","history","overview","hacks","computing history"):
+            selected=index
+        else:
+            words=query.split()
+            selected=[r for r in index if all(word in " ".join(r).casefold() for word in words)]
+        if not selected:print("No matching reading. Try all or a shorter subject word.");continue
+        records=[row(*r) for r in selected]
+        print(culture_tint(f"CURATED LIBRARY // {len(records)} linked readings",154))
+        show_study_rows(records);finish_study(records,True)
+
+def terminal(chamber=None):
+    try:
+        if chamber in ("RED OCTOBER","BIOWAR HISTORY"):return open_history(chamber)
+        topics=[t for t in TOPICS if chamber is None or t[1]==chamber]
+        print(culture_tint(f"\n{chamber or 'DISCOVERY'} // STUDY SEARCH",154))
+        print("HOW TO USE: type a keyword or ? to see suggested topics.")
+        print("Examples: "+SCIENCE_EXAMPLES.get(chamber,"computer history, bioinformatics, algorithms, artificial life"))
+        print("Choose a batch size. Request more results when offered, then view HTML or save selected numbers.")
+        print("0 returns to the dashboard.")
+        entry=input(culture_tint("Search (? topics, 0 return): ",201)).strip()
+        if entry=="?":
+            for i,t in enumerate(topics,1):print(f"{i}. {t[2]}")
+            entry=input("Topic number or keyword: ").strip()
+        if entry in ("0",""):return
+        word=""
+        if entry.isdigit():
+            index=int(entry)-1
+            if not 0<=index<len(topics):raise ValueError("Choose a displayed topic.")
+            spec=topics[index]
+        elif chamber=="BIOCOMPUTE":
+            # Named educational computing topics only; no operational search.
+            aliases={"computers":"computehistory","computer history":"computehistory","history of computing":"computehistory","bioinformatics":"computebio","computational biology":"computebio","algorithms":"computedata","data and algorithms":"computedata","artificial life":"computeart","cellular automata":"computeart","computer virus history":"computevirus","virus history":"computevirus","accessible computing":"computeaccess","digital preservation":"computeaccess"}
+            key=aliases.get(entry.casefold())
+            spec=next((t for t in topics if t[0]==key or t[2].casefold()==entry.casefold()),None)
+            if not spec:print("Use ? for the educational computing subjects.");return
+        elif chamber=="PULSE" and entry.casefold() in ("news","nasa news","nasa news releases"):
+            spec=next(t for t in topics if t[0]=="nasa")
+        elif chamber=="BIOSPHERE" and entry.casefold() in ("earthquakes","recent earthquakes"):
+            spec=next(t for t in topics if t[0]=="quakes")
+        else:
+            spec=next((t for t in topics if t[2].casefold()==entry.casefold()),None)
+            if not spec:spec=next((t for t in topics if t[3] in ("wiki","crossref")),topics[0]);word=entry
+        size=int(input(culture_tint("Results per batch (50/75/100) [50]: ",220)) or "50")
+        if size not in (50,75,100):raise ValueError("Choose 50, 75 or 100.")
+        records=[]
+        if chamber=="BIOCOMPUTE":
+            batch=search(spec[0],size,False);show_study_rows(batch);records.extend(batch)
+            print(f"{len(records)} educational results returned.")
+        else:
+            for batch,more in source_pages(spec,word,size):
+                show_study_rows(batch,len(records));records.extend(batch)
+                print(culture_tint(f"TOTAL DISCOVERIES // {len(records)}",154))
+                if not more:print("End of available results from this source.");break
+                if input(culture_tint("Load more results? [y/N]: ",201)).strip().lower() not in ("y","yes"):break
+        if records:finish_study(records)
+        else:print("No results from the selected source.")
+    except (KeyboardInterrupt,EOFError):return
+    except Exception as err:print("Study search unavailable:",err)
+
+def simulation():
+    print('HOW TO USE: S advances the mathematical grid; R reseeds; 0 returns.')
+    width,height=38,16
+    grid={(x,y) for y in range(height) for x in range(width) if random.random()<.23}
+    generation=0
+    while True:
+        print(f"\nMUTATION // abstract cellular automaton / generation {generation} / {len(grid)} cells")
+        for y in range(height):print("".join("█" if (x,y) in grid else "·" for x in range(width)))
+        try: action=input("[S]tep [R]eseed [0] Return: ").strip().lower()
+        except (EOFError,KeyboardInterrupt):return
+        if action in ("0",""):return
+        if action=="r":grid={(x,y) for y in range(height) for x in range(width) if random.random()<.23};generation=0
+        elif action=="s":
+            nxt=set()
+            for y in range(height):
+                for x in range(width):
+                    n=sum((x+dx,y+dy) in grid for dy in (-1,0,1) for dx in (-1,0,1) if dx or dy)
+                    if n==3 or (n==2 and (x,y) in grid):nxt.add((x,y))
+            grid=nxt;generation+=1
+
+def treasure_reader(records):
+    """Build an offline reading snapshot; do not alter the collection."""
+    import subprocess
+    esc=html.escape
+    entries=[]
+    for i,r in enumerate(records,1):
+        title=esc(str(r.get("title","Untitled")))
+        source=esc(str(r.get("source","Unknown source")))
+        date=esc(str(r.get("date","")))
+        detail=esc(str(r.get("detail","")))
+        url=str(r.get("url",""))
+        parsed=urllib.parse.urlparse(url)
+        link=(f'<a href="{esc(url,quote=True)}" target="_blank" rel="noopener noreferrer">Read original article ↗</a><p class="url">{esc(url)}</p>'
+              if parsed.scheme=="https" and parsed.netloc else '<p class="muted">No live article link (practice sample or unavailable link).</p>')
+        entries.append(f'<article><div class="meta">{i:02d} · {source} {date}</div><h2>{title}</h2><p>{detail}</p>{link}</article>')
+    body=''.join(entries)
+    page='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PARASITICA | Treasure Reader</title><style>body{margin:0;background:#fff;color:#202924;font:18px/1.7 system-ui,sans-serif}main{max-width:860px;margin:auto;padding:36px 24px}header{border-bottom:3px solid #527a38;padding-bottom:20px}h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.15;color:#21482d;margin:.4em 0}h2{font-size:1.45rem;line-height:1.35;margin:.4em 0;color:#234b35}article{padding:24px 0;border-bottom:1px solid #d1dcd3;break-inside:avoid}a{color:#185f95;font-weight:650}.meta,.muted,.url{font-size:.85rem;color:#59685d}.url{overflow-wrap:anywhere;margin:.25em 0}.brand{font: bold .8rem monospace;color:#716147;letter-spacing:.1em}@media print{main{padding:0}a{color:#000}}</style></head><body><main><header><div class="brand">GLITCHBYTE PHANTOM LABS</div><h1>PARASITICA · Treasure Reader</h1><p>'+str(len(records))+' saved discoveries · '+str(dt.date.today())+'</p><p class="muted">Your collected article excerpts and original source links. DEMO entries are fictional practice samples.</p></header>'+body+'</main></body></html>'
+    folder=DATA/"exports";folder.mkdir(parents=True,exist_ok=True)
+    file=folder/"treasure-reader.html"
+    # Keep the reading snapshot private locally by default.
+    fd=os.open(file,os.O_WRONLY|os.O_CREAT|os.O_TRUNC,0o600)
+    with os.fdopen(fd,"w",encoding="utf-8") as stream:stream.write(page)
+    print(file)
+    try:subprocess.Popen(["firefox",file.as_uri()],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)
+    except OSError:print("Open the HTML file manually in your preferred browser.")
+    return file
+
+def terminal_vault():
+    print('HOW TO USE: Review saved articles and source links. Enter y only to select items for removal; confirm separately.')
+    records=vault()
+    if not records:print("Treasure vault is empty.");return
+    for i,r in enumerate(records,1): print(culture_tint(f"{i:3}.", 201), culture_tint(r["source"], 220), culture_tint(r["title"], 154), culture_tint(r["url"], 82))
+    if input("View all saved articles in Firefox? [Y/n]: ").strip().lower() in ("","y","yes"):
+        treasure_reader(records)
+    if input("Remove selected treasures? [y/N]: ").strip().lower()=="y":
+        items=pick_records(records,"Numbers to remove (Enter skips): ")
+        if items and input(f"Confirm removal of {len(items)} records? [y/N]: ").strip().lower()=="y":
+            remove([r["id"] for r in items]);print("Selected records removed.")
+def terminal_export(kind=None):
+    print('HOW TO USE: Choose Catalog or Magazine, then enter saved article numbers. Open the generated HTML in Firefox.')
+    if kind is None:
+        kind={"1":"catalog","2":"magazine"}.get(input("1 Catalog / 2 Magazine / 0 Return: ").strip())
+    if not kind:return
+    records=vault();items=pick_records(records,"Export selected numbers (Enter skips): ")
+    if not items:return
+    folder=DATA/"exports";folder.mkdir(parents=True,exist_ok=True)
+    file=folder/f"{kind}-{time.time_ns()}.html";file.write_text(export(kind,items),encoding="utf-8");print(file)
+def main():
+    p=argparse.ArgumentParser();p.add_argument("mode",choices=["serve","search","recipes","vault","catalog","magazine","simulation","biopress","doctor"]);p.add_argument("--port",type=int,default=8776);p.add_argument("--chamber");a=p.parse_args()
+    if a.mode=="serve":
+        print("HOW TO USE: Keep this terminal open while using the cockpit. 0 + Enter or Ctrl+C closes it and returns to the menu.",flush=True)
+        s=ThreadingHTTPServer(("127.0.0.1",a.port),Handler);print(f"PARASITICA // BIOHAZARD CULTURE\nOpen manually: http://127.0.0.1:{s.server_port}/\n0 + Enter or Ctrl+C closes the cockpit.",flush=True)
+        if sys.stdin.isatty():
+            if input("Open Firefox? [Y/n]: ").strip().lower() in ("", "y", "yes"):
+                import subprocess
+                subprocess.Popen(["firefox", f"http://127.0.0.1:{s.server_port}/"])
+        # PARASITICA_COCKPIT_RETURN: handle the existing local server while waiting for operator input.
+        import select
+        s.timeout=0.25
+        print("Type 0 and press Enter to return to the study deck, or press Ctrl+C.",flush=True)
+        try:
+            if sys.stdin.isatty():
+                while True:
+                    ready,_,_=select.select([sys.stdin],[],[],0)
+                    if ready:
+                        command=sys.stdin.readline()
+                        if not command or command.strip()=="0":
+                            break
+                        print("Enter 0 to return, or leave this terminal open while studying.",flush=True)
+                    s.handle_request()
+            else:
+                s.serve_forever()
+        except KeyboardInterrupt:pass
+        finally:s.server_close()
+    elif a.mode=="search":terminal(a.chamber)
+    elif a.mode=="recipes":
+        print("HOW TO USE: Each recipe names its chamber and a reading activity. Return to the numbered menu to try it, or open Recipe Lab in the HTML cockpit.")
+        for n,title,_,desc in RECIPES: print(f"{n} {title}\n   {desc}")
+    elif a.mode=="vault":terminal_vault()
+    elif a.mode=="simulation":simulation()
+    elif a.mode=="doctor":
+        print("HOW TO USE: Read the displayed application version and local paths. No source check is made.")
+        print(f"PARASITICA // BIOHAZARD CULTURE v1.1.0\nPython {sys.version.split()[0]}\nApplication: {ROOT}\nCollections: {DATA}\nSources: Wikipedia, Crossref, USGS, GBIF species taxonomy, NASA news\nNo source connection made by Lab Doctor.")
+    else:terminal_export(None if a.mode=="biopress" else a.mode)
+if __name__=="__main__": main()

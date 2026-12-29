@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+parasitica-bio
+*.sqlite3*
+exports/
+*-backup*/
+*.bak
+*.before-*
+*.desktop
+.env
