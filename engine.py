@@ -41,12 +41,12 @@ TOPICS = [
  ('computeart', 'BIOCOMPUTE', 'Artificial life', 'wiki', 'artificial life cellular automata'),
  ('computevirus', 'BIOCOMPUTE', 'Computer virus history', 'wiki', 'history of computer viruses'),
  ('computeaccess', 'BIOCOMPUTE', 'Accessible computing', 'wiki', 'computer accessibility digital preservation'),
- ('warhistory', 'BIOWAR HISTORY', 'Biological warfare history and treaties', 'reading', ''),
- ('wardisarm', 'BIOWAR HISTORY', 'Disarmament and humanitarian law', 'reading', ''),
- ('warethics', 'BIOWAR HISTORY', 'Bioethics and human rights', 'reading', ''),
- ('redhistory', 'RED OCTOBER', 'Red October history and public disclosure', 'reading', ''),
- ('redimpact', 'RED OCTOBER', 'Public reporting and attribution uncertainty', 'reading', ''),
- ('redethics', 'RED OCTOBER', 'Digital privacy and computing ethics', 'reading', ''),
+ ('warhistory', 'BIOWAR HISTORY', 'Biological warfare history and treaties', 'wiki', 'Biological Weapons Convention'),
+ ('wardisarm', 'BIOWAR HISTORY', 'Disarmament and humanitarian law', 'wiki', 'humanitarian disarmament'),
+ ('warethics', 'BIOWAR HISTORY', 'Bioethics and human rights', 'wiki', 'bioethics'),
+ ('redhistory', 'RED OCTOBER', 'Red October history and public disclosure', 'wiki', 'Red October cyber espionage'),
+ ('redimpact', 'RED OCTOBER', 'Public reporting and attribution uncertainty', 'wiki', 'cyber attribution'),
+ ('redethics', 'RED OCTOBER', 'Digital privacy and computing ethics', 'wiki', 'computer ethics'),
  ('xenolife', 'XENOCULTURE', 'Astrobiology and origins of life', 'wiki', 'astrobiology origins of life'),
  ('xenoworld', 'XENOCULTURE', 'Habitable worlds and exoplanets', 'wiki', 'planetary habitability exoplanets'),
  ('xenoice', 'XENOCULTURE', 'Ocean worlds and icy moons', 'wiki', 'ocean worlds icy moons'),
@@ -193,20 +193,43 @@ TOPICS = [
  ("culture_cryoculture_1","CRYOCULTURE","Blood Falls","wiki","Blood Falls"),
  ("culture_cryoculture_2","CRYOCULTURE","Ice worms","wiki","Ice worms"),
  ("culture_cryoculture_3","CRYOCULTURE","Ancient permafrost ecology","wiki","Ancient permafrost ecology"),
- ("culture_red_1","RED OCTOBER","Cicada 3301","reading",""),
- ("culture_red_2","RED OCTOBER","Momo Challenge hoax","reading",""),
- ("culture_red_3","RED OCTOBER","Polybius urban legend","reading",""),
- ("culture_red_4","RED OCTOBER","Webdriver Torso","reading",""),
- ("culture_red_5","RED OCTOBER","Alternate reality games","reading",""),
- ("culture_red_6","RED OCTOBER","Petscop","reading",""),
- ("culture_red_7","RED OCTOBER","Numbers stations","reading",""),
- ("culture_red_8","RED OCTOBER","UVB-76","reading",""),
- ("culture_red_9","RED OCTOBER","Demoscene","reading",""),
- ("culture_red_10","RED OCTOBER","Hacker culture history","reading",""),
- ("culture_red_11","RED OCTOBER","Satoshi Nakamoto","reading",""),
- ("culture_red_12","RED OCTOBER","Enigma history","reading",""),
- ("culture_red_13","RED OCTOBER","Slender Man","reading",""),
- ("culture_red_14","RED OCTOBER","Backrooms","reading",""),
+ ('culture_red_1', 'RED OCTOBER', 'Cicada 3301', 'wiki', 'Cicada 3301'),
+ ('culture_red_2', 'RED OCTOBER', 'Momo Challenge hoax', 'wiki', 'Momo Challenge hoax'),
+ ('culture_red_3', 'RED OCTOBER', 'Polybius urban legend', 'wiki', 'Polybius urban legend'),
+ ('culture_red_4', 'RED OCTOBER', 'Webdriver Torso', 'wiki', 'Webdriver Torso'),
+ ('culture_red_5', 'RED OCTOBER', 'Alternate reality games', 'wiki', 'Alternate reality games'),
+ ('culture_red_6', 'RED OCTOBER', 'Petscop', 'wiki', 'Petscop'),
+ ('culture_red_7', 'RED OCTOBER', 'Numbers stations', 'wiki', 'numbers station'),
+ ('culture_red_8', 'RED OCTOBER', 'UVB-76', 'wiki', 'UVB-76'),
+ ('culture_red_9', 'RED OCTOBER', 'Demoscene', 'wiki', 'Demoscene'),
+ ('culture_red_10', 'RED OCTOBER', 'Hacker culture history', 'wiki', 'hacker culture'),
+ ('culture_red_11', 'RED OCTOBER', 'Satoshi Nakamoto', 'wiki', 'Satoshi Nakamoto'),
+ ('culture_red_12', 'RED OCTOBER', 'Enigma history', 'wiki', 'Enigma machine'),
+ ('culture_red_13', 'RED OCTOBER', 'Slender Man', 'wiki', 'Slender Man'),
+ ('culture_red_14', 'RED OCTOBER', 'Backrooms', 'wiki', 'Backrooms'),
+ ('bioarchive1', 'BIOWAR HISTORY', 'MKUltra and the ethics of consent', 'wiki', 'MKUltra'),
+ ('bioarchive2', 'BIOWAR HISTORY', 'Project ARTICHOKE and CIA history', 'wiki', 'Project ARTICHOKE'),
+ ('bioarchive3', 'BIOWAR HISTORY', 'Church Committee investigations', 'wiki', 'Church Committee'),
+ ('bioarchive4', 'BIOWAR HISTORY', 'Tuskegee study and public accountability', 'wiki', 'Tuskegee syphilis study'),
+ ('bioarchive5', 'BIOWAR HISTORY', 'Nuremberg Code', 'wiki', 'Nuremberg Code'),
+ ('bioarchive6', 'BIOWAR HISTORY', 'The Belmont Report', 'wiki', 'Belmont Report'),
+ ('bioarchive7', 'BIOWAR HISTORY', 'Henrietta Lacks and medical consent', 'wiki', 'Henrietta Lacks'),
+ ('bioarchive8', 'BIOWAR HISTORY', 'Declaration of Helsinki', 'wiki', 'Declaration of Helsinki'),
+ ('bioarchive9', 'BIOWAR HISTORY', 'Geneva Protocol of 1925', 'wiki', 'Geneva Protocol'),
+ ('bioarchive10', 'BIOWAR HISTORY', 'Whistleblowers in medical research', 'wiki', 'medical whistleblower'),
+ ('bioarchive11', 'BIOWAR HISTORY', 'Informed consent and human rights', 'wiki', 'informed consent'),
+ ('bioarchive', 'BIOWAR HISTORY', 'Curated reading collection (all)', 'reading', ''),
+ ('redarchive1', 'RED OCTOBER', 'Chaos Computer Club', 'wiki', 'Chaos Computer Club'),
+ ('redarchive2', 'RED OCTOBER', 'Cult of the Dead Cow', 'wiki', 'Cult of the Dead Cow'),
+ ('redarchive3', 'RED OCTOBER', 'The L0pht Senate testimony', 'wiki', 'L0pht'),
+ ('redarchive4', 'RED OCTOBER', 'DEF CON and hacker conventions', 'wiki', 'DEF CON hacker convention'),
+ ('redarchive5', 'RED OCTOBER', 'Capture the Flag teams and rankings', 'wiki', 'capture the flag cybersecurity competition'),
+ ('redarchive6', 'RED OCTOBER', '2600 and hacker magazines', 'wiki', '2600 Hacker Quarterly'),
+ ('redarchive7', 'RED OCTOBER', 'Lost media and internet archives', 'wiki', 'lost media'),
+ ('redarchive8', 'RED OCTOBER', 'Max Headroom broadcast interruption', 'wiki', 'Max Headroom signal hijacking'),
+ ('redarchive9', 'RED OCTOBER', 'Cypherpunks and digital privacy', 'wiki', 'cypherpunk'),
+ ('redarchive10', 'RED OCTOBER', 'Publicly reported incidents in 2025', 'wiki', '2025 cyberattacks'),
+ ('redarchive', 'RED OCTOBER', 'Curated reading collection (all)', 'reading', ''),
 ]
 RECIPES = [
  ["01","Glow in the dark","biolume","Choose BIOCULTURE, request 50, filter for jellyfish. Open two source pages and save one favorite."],
@@ -257,18 +280,18 @@ RECIPES = [
  ['46', 'Digital preservation', 'computeaccess', "BIOCOMPUTE: search 'accessible computing', request 50, read the original sources. Compare the educational concepts of digital archives and accessibility."],
  ['47', 'Computers meet nature', 'computebio', "BIOCOMPUTE: search 'bioinformatics', request 50, read the original sources. Read about computational approaches to studying biodiversity at a conceptual level."],
  ['48', 'Computer science magazine', 'computehistory', "BIOCOMPUTE: search 'computer history', request 50, read the original sources. Save three computing-history or science articles and export a reading magazine."],
- ['49', 'Treaty timeline', 'warhistory', "BIOWAR HISTORY: open 'Biological warfare history and treaties' from the topic presets or type its title. Open the curated reading collection. Identify the dates in the historical sources and build a short chronology of international prohibition."],
- ['50', 'History and human impact', 'warhistory', "BIOWAR HISTORY: open 'Biological warfare history and treaties' from the topic presets or type its title. Open the curated reading collection. Compare why the two organizations discuss the dangers to civilians and societies."],
- ['51', 'Disarmament vocabulary', 'wardisarm', "BIOWAR HISTORY: open 'Disarmament and humanitarian law' from the topic presets or type its title. Open the curated reading collection. Define disarmament, treaty and humanitarian law in your own words."],
- ['52', 'Compare institutions', 'wardisarm', "BIOWAR HISTORY: open 'Disarmament and humanitarian law' from the topic presets or type its title. Open the curated reading collection. Compare how a UN overview and an ICRC legal factsheet frame the same convention."],
- ['53', 'Science and dignity', 'warethics', "BIOWAR HISTORY: open 'Bioethics and human rights' from the topic presets or type its title. Open the curated reading collection. Choose three general principles of bioethics and explain their public value."],
- ['54', 'Humanitarian reading issue', 'warethics', "BIOWAR HISTORY: open 'Bioethics and human rights' from the topic presets or type its title. Open the curated reading collection. Save two sources and export a magazine on responsibility in science."],
- ['55', 'Red October timeline', 'redhistory', "RED OCTOBER: open 'Red October history and public disclosure' from the topic presets or type its title. Open the curated reading collection. Read the contemporary report and note its publication date and broad historical context."],
- ['56', 'History versus speculation', 'redhistory', "RED OCTOBER: open 'Red October history and public disclosure' from the topic presets or type its title. Open the curated reading collection. Separate confirmed statements, attributed claims and unresolved questions."],
- ['57', 'Claims and uncertainty', 'redimpact', "RED OCTOBER: open 'Public reporting and attribution uncertainty' from the topic presets or type its title. Open the curated reading collection. Identify which claims the historical report attributes to others. Do not assume certainty about attribution."],
- ['58', 'Privacy and society', 'redimpact', "RED OCTOBER: open 'Public reporting and attribution uncertainty' from the topic presets or type its title. Open the curated reading collection. Compare the public history with Article 12 and discuss the societal effects of lost privacy."],
- ['59', 'Ethics of computing', 'redethics', "RED OCTOBER: open 'Digital privacy and computing ethics' from the topic presets or type its title. Open the curated reading collection. Summarize the professional duties of honesty, privacy and avoiding harm."],
- ['60', 'Digital history magazine', 'redethics', "RED OCTOBER: open 'Digital privacy and computing ethics' from the topic presets or type its title. Open the curated reading collection. Save educational sources and export a magazine on ethical computing and digital history."],
+ ['49', 'Treaty timeline', 'warhistory', "BIOWAR HISTORY: open 'Biological warfare history and treaties' from the topic presets or type its title. Search Wikipedia or select the curated reading collection for background. Identify the dates in the historical sources and build a short chronology of international prohibition."],
+ ['50', 'History and human impact', 'warhistory', "BIOWAR HISTORY: open 'Biological warfare history and treaties' from the topic presets or type its title. Search Wikipedia or select the curated reading collection for background. Compare why the two organizations discuss the dangers to civilians and societies."],
+ ['51', 'Disarmament vocabulary', 'wardisarm', "BIOWAR HISTORY: open 'Disarmament and humanitarian law' from the topic presets or type its title. Search Wikipedia or select the curated reading collection for background. Define disarmament, treaty and humanitarian law in your own words."],
+ ['52', 'Compare institutions', 'wardisarm', "BIOWAR HISTORY: open 'Disarmament and humanitarian law' from the topic presets or type its title. Search Wikipedia or select the curated reading collection for background. Compare how a UN overview and an ICRC legal factsheet frame the same convention."],
+ ['53', 'Science and dignity', 'warethics', "BIOWAR HISTORY: open 'Bioethics and human rights' from the topic presets or type its title. Search Wikipedia or select the curated reading collection for background. Choose three general principles of bioethics and explain their public value."],
+ ['54', 'Humanitarian reading issue', 'warethics', "BIOWAR HISTORY: open 'Bioethics and human rights' from the topic presets or type its title. Search Wikipedia or select the curated reading collection for background. Save two sources and export a magazine on responsibility in science."],
+ ['55', 'Red October timeline', 'redhistory', "RED OCTOBER: open 'Red October history and public disclosure' from the topic presets or type its title. Search Wikipedia or select the curated reading collection for background. Read the contemporary report and note its publication date and broad historical context."],
+ ['56', 'History versus speculation', 'redhistory', "RED OCTOBER: open 'Red October history and public disclosure' from the topic presets or type its title. Search Wikipedia or select the curated reading collection for background. Separate confirmed statements, attributed claims and unresolved questions."],
+ ['57', 'Claims and uncertainty', 'redimpact', "RED OCTOBER: open 'Public reporting and attribution uncertainty' from the topic presets or type its title. Search Wikipedia or select the curated reading collection for background. Identify which claims the historical report attributes to others. Do not assume certainty about attribution."],
+ ['58', 'Privacy and society', 'redimpact', "RED OCTOBER: open 'Public reporting and attribution uncertainty' from the topic presets or type its title. Search Wikipedia or select the curated reading collection for background. Compare the public history with Article 12 and discuss the societal effects of lost privacy."],
+ ['59', 'Ethics of computing', 'redethics', "RED OCTOBER: open 'Digital privacy and computing ethics' from the topic presets or type its title. Search Wikipedia or select the curated reading collection for background. Summarize the professional duties of honesty, privacy and avoiding harm."],
+ ['60', 'Digital history magazine', 'redethics', "RED OCTOBER: open 'Digital privacy and computing ethics' from the topic presets or type its title. Search Wikipedia or select the curated reading collection for background. Save educational sources and export a magazine on ethical computing and digital history."],
  ['61', 'Origins of life', 'xenolife', "XENOCULTURE: open 'Astrobiology and origins of life' from the topic presets or type its title. Request 50 results and follow original article links. Compare conceptual accounts of the origin and evolution of life. Distinguish hypotheses from evidence."],
  ['62', 'Astrobiology glossary', 'xenolife', "XENOCULTURE: open 'Astrobiology and origins of life' from the topic presets or type its title. Request 50 results and follow original article links. Define astrobiology, biosphere and habitability in your own words."],
  ['63', 'Worlds beyond', 'xenoworld', "XENOCULTURE: open 'Habitable worlds and exoplanets' from the topic presets or type its title. Request 50 results and follow original article links. Read about three exoplanet systems and compare their documented environments."],
@@ -488,10 +511,17 @@ def combined_readings(*groups):
 
 RED_STUDY = combined_readings(SPECIALIST_READINGS["redhistory"],SPECIALIST_READINGS["redimpact"],SPECIALIST_READINGS["redethics"],OPEN_RED_EXTRA, *[SPECIALIST_READINGS["culture_red_"+str(i)] for i in range(1,15)])
 BIO_STUDY = combined_readings(SPECIALIST_READINGS["warhistory"],SPECIALIST_READINGS["wardisarm"],SPECIALIST_READINGS["warethics"],OPEN_BIO_EXTRA)
-SPECIALIST_READINGS["redhistory"]=RED_STUDY
-SPECIALIST_READINGS["warethics"]=BIO_STUDY
+SPECIALIST_READINGS["redarchive"]=RED_STUDY
+SPECIALIST_READINGS["bioarchive"]=BIO_STUDY
+
+HISTORY_INTROS = {
+    "BIOWAR HISTORY": "Explore treaty history, secret research programs and the people who challenged abuses of consent.",
+    "RED OCTOBER": "Explore hacker crews, competitions, internet mysteries and the evidence behind public reports.",
+}
 
 SCIENCE_EXAMPLES = {
+    "BIOWAR HISTORY": "MKUltra, Church Committee, bioethics, Geneva Protocol, informed consent",
+    "RED OCTOBER": "Cicada 3301, hacker culture, Chaos Computer Club, lost media, hacks2025",
     "BIOCULTURE": "Jellyfish, Starfish, Hydrothermal vent ecology, Deep-sea fish, Marine plankton",
     "MYCELIUM": "Bioluminescent fungi, Mycorrhizal networks, Fungal taxonomy, Lichens and symbiosis, Fungal decomposition",
     "GENOME": "Natural selection, Genetic diversity, Population ecology, Coevolution, Ecological succession",
@@ -512,6 +542,12 @@ def source_pages(spec, keyword="", size=50, fetch=None, feed_fetch=None):
     feed_fetch=feed_fetch or get_feed
     _,chamber,label,kind,query=spec
     keyword=keyword.strip()
+    if chamber in HISTORY_INTROS and keyword.casefold()=="all":
+        archive=next(t for t in TOPICS if t[1]==chamber and t[3]=="reading")
+        yield search(archive[0],size),False
+        return
+    if chamber=="RED OCTOBER" and keyword.casefold()=="hacks2025":
+        keyword="2025 cyberattacks"
     if keyword and (len(keyword)>80 or not all(c.isalnum() or c in " -'" for c in keyword)):
         raise ValueError("Use a short, plain science keyword.")
     if keyword and kind=="wiki":query=keyword
@@ -606,45 +642,15 @@ def finish_study(records,curated=False):
         except ValueError:print("Invalid article selection. Nothing saved.");return
         save([r for i,r in enumerate(records,1) if i in nums]);print(f"Saved {len(nums)} records.")
 
-def open_history(chamber):
-    red=chamber=="RED OCTOBER"
-    index=RED_STUDY if red else BIO_STUDY
-    print(culture_tint(f"\n{chamber} // BROAD HISTORICAL STUDIES",154))
-    print("HOW TO USE: type all, a subject word, or ? for reading collections.")
-    print("Examples: history, computing, privacy, ethics, Web, media literacy" if red else "Examples: history, bioethics, health, treaties, human rights")
-    print("This is a linked historical library. No live technical or biological procedure search.")
-    print("Choose Y for HTML, save article numbers, or 0 to return.")
-    topics=[t for t in TOPICS if t[1]==chamber]
-    for i,t in enumerate(topics,1):print(culture_tint(f"{i:02d}.",201),culture_tint(t[2],154))
-    while True:
-        query=input(culture_tint("Study keyword (? topics, 0 return): ",201)).strip().casefold()
-        if query in ("0",""):return
-        if query=="?":
-            topics=[t for t in TOPICS if t[1]==chamber]
-            for i,t in enumerate(topics,1):print(f"{i}. {t[2]}")
-            query=input("Topic number or 0: ").strip()
-            if query in ("0",""):return
-            if query.isdigit() and 1<=int(query)<=len(topics):
-                selected=SPECIALIST_READINGS[topics[int(query)-1][0]]
-            else:print("Choose a displayed number.");continue
-        elif query.isdigit() and 1<=int(query)<=len(topics):
-            selected=SPECIALIST_READINGS[topics[int(query)-1][0]]
-        elif query in ("all","red october","biowar","bio warfare","biological warfare","history","overview","hacks","computing history"):
-            selected=index
-        else:
-            words=query.split()
-            selected=[r for r in index if all(word in " ".join(r).casefold() for word in words)]
-        if not selected:print("No matching reading. Try all or a shorter subject word.");continue
-        records=[row(*r) for r in selected]
-        print(culture_tint(f"CURATED LIBRARY // {len(records)} linked readings",154))
-        show_study_rows(records);finish_study(records,True)
-
 def terminal(chamber=None):
     try:
-        if chamber in ("RED OCTOBER","BIOWAR HISTORY"):return open_history(chamber)
         topics=[t for t in TOPICS if chamber is None or t[1]==chamber]
         print(culture_tint(f"\n{chamber or 'DISCOVERY'} // STUDY SEARCH",154))
-        print("HOW TO USE: type a keyword or ? to see suggested topics.")
+        if chamber in HISTORY_INTROS:
+            print(HISTORY_INTROS[chamber])
+            print("Enter one topic number or a keyword for Wikipedia. ? repeats topics. all opens curated links.")
+        else:
+            print("HOW TO USE: type a keyword or ? to see suggested topics.")
         print("Examples: "+SCIENCE_EXAMPLES.get(chamber,"computer history, bioinformatics, algorithms, artificial life"))
         print("Choose a batch size. Request more results when offered, then view HTML or save selected numbers.")
         print("0 returns to the dashboard.")
@@ -655,7 +661,9 @@ def terminal(chamber=None):
             entry=input("Topic number or keyword: ").strip()
         if entry in ("0",""):return
         word=""
-        if entry.isdigit():
+        if chamber in HISTORY_INTROS and entry.casefold()=="all":
+            spec=next(t for t in topics if t[3]=="reading")
+        elif entry.isdigit():
             index=int(entry)-1
             if not 0<=index<len(topics):raise ValueError("Choose a displayed topic.")
             spec=topics[index]
@@ -672,6 +680,11 @@ def terminal(chamber=None):
         else:
             spec=next((t for t in topics if t[2].casefold()==entry.casefold()),None)
             if not spec:spec=next((t for t in topics if t[3] in ("wiki","crossref")),topics[0]);word=entry
+        if spec[1] in HISTORY_INTROS and spec[3]=="reading":
+            records=search(spec[0])
+            print(f"CURATED LIBRARY // {len(records)} linked readings")
+            show_study_rows(records)
+            return finish_study(records,curated=True)
         size=int(input(culture_tint("Results per batch (50/75/100) [50]: ",220)) or "50")
         if size not in (50,75,100):raise ValueError("Choose 50, 75 or 100.")
         records=[]
