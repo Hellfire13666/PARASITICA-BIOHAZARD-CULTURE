@@ -754,7 +754,14 @@ def terminal_vault():
     print('HOW TO USE: Review saved articles and source links. Enter y only to select items for removal; confirm separately.')
     records=vault()
     if not records:print("Treasure vault is empty.");return
-    for i,r in enumerate(records,1): print(culture_tint(f"{i:3}.", 201), culture_tint(r["source"], 220), culture_tint(r["title"], 154), culture_tint(r["url"], 82))
+    import textwrap
+    for i,r in enumerate(records,1):
+        print(culture_tint(f"{i:3}.", 201), culture_tint(r["source"], 220), culture_tint(r["title"], 154))
+        detail=" ".join(str(r.get("detail") or "No saved description available.").split())
+        for line in textwrap.wrap(detail,width=76):
+            print("     "+line)
+        print("     "+culture_tint(r.get("url") or "No live source link.",82))
+        print()
     if input("View all saved articles in Firefox? [Y/n]: ").strip().lower() in ("","y","yes"):
         treasure_reader(records)
     if input("Remove selected treasures? [y/N]: ").strip().lower()=="y":
